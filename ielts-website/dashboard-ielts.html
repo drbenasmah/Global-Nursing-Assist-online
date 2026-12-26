@@ -85,11 +85,12 @@
         width: var(--sidebar-width);
         background: white;
         border-right: 1px solid var(--border);
-        padding: 2.5rem 1.5rem;
+        padding: 2rem 1.5rem;
         display: flex;
         flex-direction: column;
         position: fixed;
         height: 100vh;
+        overflow-y: auto;
         z-index: 150;
         box-shadow: 4px 0 24px rgba(0, 0, 0, 0.02);
         left: -100%;
@@ -126,9 +127,9 @@
 
       .logo {
         font-weight: 800;
-        font-size: 1.5rem;
+        font-size: 1.4rem;
         color: var(--brand-primary);
-        margin-bottom: 3rem;
+        margin-bottom: 2rem;
         display: flex;
         align-items: center;
         gap: 12px;
@@ -142,25 +143,25 @@
         color: #94a3b8;
         text-transform: uppercase;
         letter-spacing: 0.15em;
-        margin: 2rem 0 0.75rem 12px;
+        margin: 1.5rem 0 0.6rem 12px;
       }
 
       .nav-item {
         display: flex;
         align-items: center;
-        gap: 14px;
-        padding: 12px 16px;
+        gap: 12px;
+        padding: 10px 14px;
         color: var(--text-muted);
         text-decoration: none;
         font-weight: 600;
         border-radius: var(--radius-md);
         margin-bottom: 4px;
         cursor: pointer;
-        font-size: 0.95rem;
+        font-size: 0.9rem;
       }
 
       .nav-item span {
-        font-size: 1.2rem;
+        font-size: 1.1rem;
       }
       .nav-item:hover {
         background: #f1f5f9;
@@ -181,7 +182,7 @@
       @media (min-width: 1025px) {
         main {
           margin-left: var(--sidebar-width);
-          padding: 3.5rem;
+          padding: 3rem 3.5rem;
           width: calc(100% - var(--sidebar-width));
           max-width: 1400px;
         }
@@ -209,7 +210,7 @@
       .page-title {
         font-size: 1.75rem;
         font-weight: 800;
-        margin-bottom: 2rem;
+        margin-bottom: 1.75rem;
         color: var(--text-dark);
         letter-spacing: -0.04em;
       }
@@ -226,7 +227,7 @@
         border-radius: var(--radius-xl);
         border: 1px solid rgba(226, 232, 240, 0.8);
         box-shadow: var(--shadow-md);
-        margin-bottom: 2rem;
+        margin-bottom: 1.75rem;
         display: flex;
         flex-direction: column;
         position: relative;
@@ -234,19 +235,19 @@
       }
       @media (min-width: 768px) {
         .card {
-          padding: 2.5rem;
+          padding: 2rem;
         }
       }
 
       .card h2 {
-        font-size: 1.25rem;
+        font-size: 1.2rem;
         font-weight: 800;
         margin-top: 0;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.25rem;
         color: var(--text-dark);
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
       }
 
       /* GRIDS */
@@ -254,14 +255,51 @@
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 1rem;
-        margin-bottom: 2rem;
+        margin-bottom: 1.75rem;
       }
       @media (min-width: 768px) {
         .stats-grid {
           grid-template-columns: repeat(4, 1fr);
           gap: 1.5rem;
-          margin-bottom: 3rem;
+          margin-bottom: 2rem;
         }
+      }
+
+      .sim-launch-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+        margin-bottom: 2rem;
+      }
+      @media (min-width: 900px) {
+        .sim-launch-grid {
+          grid-template-columns: repeat(5, 1fr);
+          gap: 1rem;
+        }
+      }
+      .sim-tile {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 1rem;
+        text-decoration: none;
+        color: var(--text-dark);
+        font-weight: 700;
+        font-size: 0.85rem;
+        box-shadow: var(--shadow-sm);
+      }
+      .sim-tile:hover {
+        border-color: var(--brand-primary);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+      .sim-tile small {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        font-weight: 600;
       }
 
       .flex-grid {
@@ -309,25 +347,25 @@
 
       /* FORMS & INPUTS */
       .form-group {
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.25rem;
       }
       .form-label {
         display: block;
         font-size: 0.85rem;
         font-weight: 700;
         color: var(--text-dark);
-        margin-bottom: 10px;
+        margin-bottom: 8px;
       }
       input,
       select,
       textarea {
         width: 100%;
-        padding: 14px 18px;
+        padding: 12px 16px;
         border-radius: var(--radius-md);
         border: 2px solid #f1f5f9;
         font-family: inherit;
         background: #f8fafc;
-        font-size: 1rem;
+        font-size: 0.95rem;
         color: var(--text-dark);
       }
       input:focus,
@@ -336,19 +374,19 @@
         outline: none;
         border-color: var(--brand-primary);
         background: white;
-        box-shadow: 0 0 0 5px rgba(0, 97, 242, 0.1);
+        box-shadow: 0 0 0 4px rgba(0, 97, 242, 0.1);
       }
 
       button.primary {
         width: 100%;
-        padding: 16px;
+        padding: 14px;
         border-radius: var(--radius-md);
         border: none;
         font-weight: 800;
         cursor: pointer;
         background: linear-gradient(135deg, #0061f2 0%, #6e42f5 100%);
         color: white;
-        font-size: 1rem;
+        font-size: 0.95rem;
         box-shadow: 0 10px 20px -5px rgba(0, 97, 242, 0.3);
       }
       button.primary:hover {
@@ -365,8 +403,8 @@
         width: 100%;
         border-collapse: separate;
         border-spacing: 0;
-        margin-top: 1rem;
-        min-width: 500px;
+        margin-top: 0.5rem;
+        min-width: 440px;
       }
       .history-table th {
         text-align: left;
@@ -378,9 +416,9 @@
         font-weight: 800;
       }
       .history-table td {
-        padding: 18px 16px;
+        padding: 14px 16px;
         border-bottom: 1px solid #f1f5f9;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
         color: var(--text-dark);
         font-weight: 600;
       }
@@ -480,12 +518,12 @@
       }
       .timer-circle-wrapper {
         position: relative;
-        width: 280px;
-        height: 280px;
+        width: 260px;
+        height: 260px;
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-bottom: 2.5rem;
+        margin-bottom: 2rem;
       }
       .timer-svg {
         position: absolute;
@@ -510,7 +548,7 @@
         transition: stroke-dashoffset 1s linear;
       }
       .timer-display-text {
-        font-size: 4rem;
+        font-size: 3.5rem;
         font-weight: 800;
         color: var(--text-dark);
         font-variant-numeric: tabular-nums;
@@ -544,9 +582,7 @@
         border-radius: var(--radius-md);
         cursor: pointer;
         text-align: center;
-        transition: all 0.3s ease;
       }
-
       .preset-btn:hover:not(.active) {
         background: white;
       }
@@ -555,7 +591,6 @@
         box-shadow: var(--shadow-md);
         color: var(--brand-primary);
       }
-
       .preset-btn span {
         display: block;
         font-weight: 800;
@@ -591,7 +626,7 @@
       }
       .modal-content {
         background: white;
-        padding: 2.5rem;
+        padding: 2rem;
         border-radius: var(--radius-xl);
         max-width: 500px;
         width: 92%;
@@ -612,7 +647,7 @@
 
       .readiness-widget {
         margin-top: auto;
-        padding: 1.5rem;
+        padding: 1.25rem;
         background: #f8fafc;
         border-radius: var(--radius-lg);
         border: 1px solid var(--border);
@@ -623,22 +658,25 @@
   <body>
     <header class="mobile-header">
       <div class="logo" style="margin-bottom: 0">
-        <svg
-          width="28"
-          height="28"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="3"
-          stroke-linecap="round"
-          stroke-linejoin="round"
+        <a
+          href="ielts-simulator/sim_homepage.html"
+          style="
+            background: #e11d48;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.85rem;
+            padding: 6px 10px;
+            border-radius: 6px;
+            text-decoration: none;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+          "
+          >GNA IELTS</a
         >
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-          <path
-            d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
-          ></path>
-        </svg>
-        GNA IELTS Prep
+        <span
+          style="font-size: 0.9rem; font-weight: 800; color: var(--text-dark)"
+          >Prep</span
+        >
       </div>
       <div
         id="readinessValueMobile"
@@ -672,39 +710,63 @@
 
     <aside id="sidebar">
       <div class="logo">
-        <svg
-          width="32"
-          height="32"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="3"
-          stroke-linecap="round"
-          stroke-linejoin="round"
+        <a
+          href="ielts-simulator/sim_homepage.html"
+          style="
+            background: #e11d48;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.95rem;
+            padding: 7px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+          "
+          >GNA IELTS</a
         >
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-          <path
-            d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
-          ></path>
-        </svg>
-        GNA IELTS Prep
+        <span style="font-size: 1rem; font-weight: 800; color: var(--text-dark)"
+          >Prep</span
+        >
       </div>
       <div class="nav-item active" onclick="switchView('dashboard', this)">
         <span>📊</span> Dashboard
       </div>
+
+      <div class="nav-group-label">Simulators &amp; Videos</div>
+      <a class="nav-item" href="ielts-simulator/sim_homepage.html">
+        <span>🏠</span> Simulator Hub
+      </a>
+      <a class="nav-item" href="ielts-simulator/reading_simulator_index.html">
+        <span>📘</span> Reading Sim
+      </a>
+      <a class="nav-item" href="ielts-simulator/listening_simulator_index.html">
+        <span>🎧</span> Listening Sim
+      </a>
+      <a class="nav-item" href="ielts-simulator/writing_simulator_index.html">
+        <span>✍️</span> Writing Sim
+      </a>
+      <a class="nav-item" href="ielts-simulator/speaking_simulator_index.html">
+        <span>🗣️</span> Speaking Sim
+      </a>
+      <a class="nav-item" href="ielts-simulator/video_index.html">
+        <span>🎬</span> Video Hub
+      </a>
+
       <div class="nav-group-label">Practice Trackers</div>
       <div class="nav-item" onclick="switchView('reading', this)">
-        <span>📖</span> Reading
+        <span>📖</span> Reading Log
       </div>
       <div class="nav-item" onclick="switchView('listening', this)">
-        <span>🎧</span> Listening
+        <span>🎧</span> Listening Log
       </div>
       <div class="nav-item" onclick="switchView('writing', this)">
-        <span>✍️</span> Writing
+        <span>✍️</span> Writing Log
       </div>
       <div class="nav-item" onclick="switchView('speaking', this)">
-        <span>🗣️</span> Speaking
+        <span>🗣️</span> Speaking Log
       </div>
+
       <div class="nav-group-label">Mastery Tools</div>
       <div class="nav-item" onclick="switchView('vocab', this)">
         <span>📚</span> Vocab Vault
@@ -718,6 +780,7 @@
       <div class="nav-item" onclick="switchView('sprint', this)">
         <span>🔥</span> 30-Day Sprint
       </div>
+
       <div class="readiness-widget">
         <p
           style="
@@ -725,6 +788,7 @@
             font-weight: 800;
             color: #64748b;
             text-transform: uppercase;
+            margin: 0 0 4px;
           "
         >
           Preparation Level
@@ -796,10 +860,46 @@
                 Goal: Band <span id="targetBandDisplay">7.5</span>
               </div>
               <p style="margin: 5px 0 0; font-size: 0.8rem; opacity: 0.8">
-                Based on last 3 scores.
+                Auto-synced with simulator scores &amp; logs.
               </p>
             </div>
           </div>
+        </div>
+
+        <!-- QUICK LAUNCH SIMULATORS -->
+        <div class="sim-launch-grid">
+          <a
+            href="ielts-simulator/reading_simulator_index.html"
+            class="sim-tile"
+          >
+            <span>📘 Reading Sim</span>
+            <small>Split-screen • 60m</small>
+          </a>
+          <a
+            href="ielts-simulator/listening_simulator_index.html"
+            class="sim-tile"
+          >
+            <span>🎧 Listening Sim</span>
+            <small>Parts 1–4 • 30m</small>
+          </a>
+          <a
+            href="ielts-simulator/writing_simulator_index.html"
+            class="sim-tile"
+          >
+            <span>✍️ Writing Sim</span>
+            <small>Task 1 &amp; 2 • 60m</small>
+          </a>
+          <a
+            href="ielts-simulator/speaking_simulator_index.html"
+            class="sim-tile"
+          >
+            <span>🗣️ Speaking Sim</span>
+            <small>Recorder • 3 Parts</small>
+          </a>
+          <a href="ielts-simulator/video_index.html" class="sim-tile">
+            <span>🎬 Video Hub</span>
+            <small>Strategy Lessons</small>
+          </a>
         </div>
 
         <div class="stats-grid">
@@ -849,7 +949,7 @@
               ><input
                 type="text"
                 id="r-material"
-                placeholder="Cambridge 17, Test 1"
+                placeholder="GNA Book 2, Test 1"
               />
             </div>
             <div class="form-group">
@@ -915,17 +1015,29 @@
               <div class="form-group">
                 <span class="form-label">TA</span
                 ><select id="w-ta" onchange="updateWSScore('w')">
-                  <option value="6">6.0</option>
+                  <option value="5">5.0</option>
+                  <option value="5.5">5.5</option>
+                  <option value="6" selected>6.0</option>
+                  <option value="6.5">6.5</option>
                   <option value="7">7.0</option>
+                  <option value="7.5">7.5</option>
                   <option value="8">8.0</option>
+                  <option value="8.5">8.5</option>
+                  <option value="9">9.0</option>
                 </select>
               </div>
               <div class="form-group">
                 <span class="form-label">LR</span
                 ><select id="w-lr" onchange="updateWSScore('w')">
-                  <option value="6">6.0</option>
+                  <option value="5">5.0</option>
+                  <option value="5.5">5.5</option>
+                  <option value="6" selected>6.0</option>
+                  <option value="6.5">6.5</option>
                   <option value="7">7.0</option>
+                  <option value="7.5">7.5</option>
                   <option value="8">8.0</option>
+                  <option value="8.5">8.5</option>
+                  <option value="9">9.0</option>
                 </select>
               </div>
             </div>
@@ -936,15 +1048,16 @@
             <div
               style="
                 background: #f8fafc;
-                padding: 1.5rem;
+                padding: 1.25rem;
                 border-radius: 12px;
                 text-align: center;
+                margin-bottom: 1rem;
               "
             >
               <div
                 id="w-preview"
                 style="
-                  font-size: 2.5rem;
+                  font-size: 2.25rem;
                   font-weight: 800;
                   color: var(--brand-primary);
                 "
@@ -992,7 +1105,7 @@
 
       <!-- BAND CALCULATOR -->
       <div id="view-calculator" class="view">
-        <h1 class="page-title">Tools & Goals</h1>
+        <h1 class="page-title">Tools &amp; Goals</h1>
         <div class="flex-grid">
           <div class="card">
             <h2>Band Calculator</h2>
@@ -1182,6 +1295,18 @@
         targetBand: parseFloat(localStorage.getItem("np_target_band")) || 7.5,
       };
 
+      // Auto-merge simulator scores from gna_score_history
+      function getSimHistory() {
+        try {
+          const raw = JSON.parse(
+            localStorage.getItem("gna_score_history") || "[]",
+          );
+          return Array.isArray(raw) ? raw : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
       let mainChart,
         timerInterval,
         timerSeconds = 3600,
@@ -1234,6 +1359,17 @@
         refreshUI();
       }
 
+      function updateWSScore(prefix) {
+        const ta =
+          parseFloat(document.getElementById(`${prefix}-ta`).value) || 0;
+        const lr =
+          parseFloat(document.getElementById(`${prefix}-lr`).value) || 0;
+        const avg = (ta + lr) / 2;
+        const rounded = Math.round(avg * 2) / 2;
+        document.getElementById(`${prefix}-preview`).innerText =
+          rounded.toFixed(1);
+      }
+
       function saveWS(type, prefix) {
         const entry = {
           date: new Date().toLocaleDateString("en-GB", {
@@ -1283,6 +1419,28 @@
         document.body.appendChild(overlay);
       }
 
+      function getCombinedBySkill(skillKey) {
+        const simMap = {
+          reading: "Reading",
+          listening: "Listening",
+          writing: "Writing",
+          speaking: "Speaking",
+        };
+        const simScores = getSimHistory()
+          .filter(
+            (x) => x.skill === simMap[skillKey] && !isNaN(parseFloat(x.band)),
+          )
+          .map((x, idx) => ({
+            date: x.date || "Sim",
+            material: x.title || `${simMap[skillKey]} Sim`,
+            score: x.raw || "Sim",
+            band: parseFloat(x.band).toFixed(1),
+            notes: "Saved automatically from Simulator",
+            id: 9999999999999 - idx,
+          }));
+        return [...state[skillKey], ...simScores];
+      }
+
       function refreshUI() {
         const getAvg = (arr) => {
           const lastItems = arr.slice(-3);
@@ -1292,10 +1450,11 @@
             : 0;
         };
 
-        const rAvg = getAvg(state.reading),
-          lAvg = getAvg(state.listening),
-          wAvg = getAvg(state.writing),
-          sAvg = getAvg(state.speaking);
+        const rAvg = getAvg(getCombinedBySkill("reading"));
+        const lAvg = getAvg(getCombinedBySkill("listening"));
+        const wAvg = getAvg(getCombinedBySkill("writing"));
+        const sAvg = getAvg(getCombinedBySkill("speaking"));
+
         document.getElementById("stat-r").innerText = rAvg.toFixed(1);
         document.getElementById("stat-l").innerText = lAvg.toFixed(1);
         document.getElementById("stat-w").innerText = wAvg.toFixed(1);
@@ -1335,13 +1494,14 @@
           const p = ["r", "l", "w", "s"][idx];
           const container = document.getElementById(`${p}-history-container`);
           if (!container) return;
-          if (!state[type].length) {
+          const items = getCombinedBySkill(type);
+          if (!items.length) {
             container.innerHTML =
               "<p style='text-align:center;padding:2rem;color:var(--text-muted);'>No sessions yet.</p>";
             return;
           }
           let html = `<table class="history-table"><thead><tr><th>Date</th><th>Score</th><th>Band</th><th>Notes</th></tr></thead><tbody>`;
-          state[type]
+          items
             .slice()
             .reverse()
             .forEach((item) => {
@@ -1362,13 +1522,18 @@
         const feed = document.getElementById("globalFeed");
         if (!feed) return;
         const all = [
-          ...state.reading.map((i) => ({ ...i, s: "RD" })),
-          ...state.listening.map((i) => ({ ...i, s: "LS" })),
-          ...state.writing.map((i) => ({ ...i, s: "WR" })),
-          ...state.speaking.map((i) => ({ ...i, s: "SP" })),
+          ...getCombinedBySkill("reading").map((i) => ({ ...i, s: "RD" })),
+          ...getCombinedBySkill("listening").map((i) => ({ ...i, s: "LS" })),
+          ...getCombinedBySkill("writing").map((i) => ({ ...i, s: "WR" })),
+          ...getCombinedBySkill("speaking").map((i) => ({ ...i, s: "SP" })),
         ]
           .sort((a, b) => b.id - a.id)
           .slice(0, 10);
+        if (!all.length) {
+          feed.innerHTML =
+            "<p style='text-align:center;padding:2rem;color:var(--text-muted);font-size:0.9rem;'>Complete a simulator test or log a session to see your recent activity.</p>";
+          return;
+        }
         feed.innerHTML = all
           .map(
             (i) =>
@@ -1425,7 +1590,7 @@
         list.innerHTML = state.vocab
           .map(
             (v) =>
-              `<div style="padding:1.5rem;background:#f8fafc;border-radius:16px;margin-bottom:12px;border:1px solid #eef2ff;"><b style="color:var(--brand-primary);display:block;margin-bottom:4px;font-size:1.1rem;">${v.word}</b><p style="margin:0;font-size:0.95rem;line-height:1.5;color:var(--text-muted);">${v.context}</p></div>`,
+              `<div style="padding:1.25rem;background:#f8fafc;border-radius:16px;margin-bottom:12px;border:1px solid #eef2ff;"><b style="color:var(--brand-primary);display:block;margin-bottom:4px;font-size:1.05rem;">${v.word}</b><p style="margin:0;font-size:0.9rem;line-height:1.5;color:var(--text-muted);">${v.context}</p></div>`,
           )
           .join("");
       }
@@ -1442,13 +1607,17 @@
             datasets: [
               {
                 label: "Reading",
-                data: state.reading.slice(-5).map((d) => parseFloat(d.band)),
+                data: getCombinedBySkill("reading")
+                  .slice(-5)
+                  .map((d) => parseFloat(d.band)),
                 borderColor: "#0061f2",
                 tension: 0.4,
               },
               {
                 label: "Listening",
-                data: state.listening.slice(-5).map((d) => parseFloat(d.band)),
+                data: getCombinedBySkill("listening")
+                  .slice(-5)
+                  .map((d) => parseFloat(d.band)),
                 borderColor: "#6e42f5",
                 tension: 0.4,
               },

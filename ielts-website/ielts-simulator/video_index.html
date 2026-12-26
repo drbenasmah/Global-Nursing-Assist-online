@@ -1,0 +1,1370 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GNA IELTS — Video Lectures</title>
+
+    <!-- Google Fonts: Oswald (Bold Condensed Display) & Inter (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg: #0f1115;
+        --surface: #181b22;
+        --surface-hover: #21252f;
+        --border: #2a2f3c;
+        --text: #f4f6fb;
+        --muted: #98a2b3;
+        --accent: #a3e635;
+        --accent-hover: #b6f04e;
+        --accent-dark: #111805;
+        --amber: #f59e0b;
+        --radius: 14px;
+        --radius-sm: 10px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* Slim Sticky Header */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(15, 17, 21, 0.94);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: inherit;
+        min-width: 0;
+      }
+
+      .gna-badge {
+        background: #e11d48;
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 14px;
+        padding: 7px 12px;
+        border-radius: 8px;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .brand-text h1 {
+        font-family: "Oswald", sans-serif;
+        font-size: 18px;
+        letter-spacing: 0.5px;
+        line-height: 1.05;
+        text-transform: uppercase;
+      }
+
+      .brand-text h1 span {
+        color: var(--accent);
+      }
+
+      .brand-text p {
+        font-size: 11px;
+        letter-spacing: 0.8px;
+        color: var(--muted);
+        text-transform: uppercase;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .dash-link {
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background 0.15s ease;
+      }
+
+      .dash-link:hover {
+        background: var(--surface-hover);
+      }
+
+      .progress-pill {
+        padding: 6px 13px;
+        border-radius: 999px;
+        background: rgba(163, 230, 53, 0.12);
+        border: 1px solid rgba(163, 230, 53, 0.35);
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      /* Main 68/32 Desktop Split Layout */
+      .container {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 22px 20px 56px;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 68%) minmax(0, 32%);
+        gap: 22px;
+        align-items: start;
+      }
+
+      @media (max-width: 960px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+
+      /* Left Column: Responsive 16:9 Video Player */
+      .player-shell {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background: #07080a;
+        overflow: hidden;
+      }
+
+      .player-shell iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+
+      .facade {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        background: #07080a;
+      }
+
+      .facade img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.9;
+        transition:
+          opacity 0.2s ease,
+          transform 0.3s ease;
+      }
+
+      .facade:hover img {
+        opacity: 0.72;
+        transform: scale(1.02);
+      }
+
+      .play-btn {
+        position: relative;
+        z-index: 2;
+        width: 76px;
+        height: 54px;
+        border-radius: 14px;
+        border: none;
+        background: rgba(163, 230, 53, 0.95);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+        transition:
+          transform 0.15s ease,
+          background 0.15s ease;
+      }
+
+      .facade:hover .play-btn {
+        transform: scale(1.06);
+        background: var(--accent-hover);
+      }
+
+      .play-btn::after {
+        content: "";
+        border-style: solid;
+        border-width: 10px 0 10px 18px;
+        border-color: transparent transparent transparent var(--accent-dark);
+        margin-left: 4px;
+      }
+
+      .facade-hint {
+        position: absolute;
+        bottom: 14px;
+        left: 14px;
+        z-index: 2;
+        background: rgba(15, 17, 21, 0.84);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        padding: 5px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        color: var(--text);
+      }
+
+      /* Player Metadata Below Video */
+      .player-info {
+        padding: 20px;
+      }
+
+      .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        background: #232836;
+        color: var(--muted);
+      }
+
+      .badge-skill {
+        background: rgba(245, 158, 11, 0.15);
+        color: var(--amber);
+      }
+
+      .badge-platform {
+        background: rgba(163, 230, 53, 0.12);
+        color: var(--accent);
+      }
+
+      .player-info h2 {
+        font-family: "Oswald", sans-serif;
+        font-size: 26px;
+        line-height: 1.15;
+        letter-spacing: 0.3px;
+        margin-bottom: 8px;
+      }
+
+      .lesson-desc {
+        font-size: 14px;
+        color: var(--muted);
+        margin-bottom: 10px;
+        max-width: 72ch;
+      }
+
+      .credit-line {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 18px;
+      }
+
+      .credit-line a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      .credit-line a:hover {
+        text-decoration: underline;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px 16px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition:
+          background 0.15s ease,
+          border-color 0.15s ease,
+          transform 0.1s ease;
+      }
+
+      .btn:hover {
+        background: var(--surface-hover);
+        border-color: #3f485c;
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-dark);
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+      }
+
+      .btn-completed {
+        background: rgba(163, 230, 53, 0.15);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .btn-amber {
+        background: rgba(245, 158, 11, 0.12);
+        border-color: rgba(245, 158, 11, 0.45);
+        color: var(--amber);
+      }
+
+      .btn-amber:hover {
+        background: rgba(245, 158, 11, 0.22);
+        border-color: var(--amber);
+      }
+
+      /* Right Column: LESSON PLAYLIST Card */
+      .playlist-card {
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .playlist-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .playlist-header h2 {
+        font-family: "Oswald", sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        line-height: 1;
+      }
+
+      .count-badge {
+        min-width: 28px;
+        height: 24px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: #232836;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-grid;
+        place-items: center;
+      }
+
+      .search-input {
+        width: 100%;
+        padding: 11px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13.5px;
+        outline: none;
+        transition: border-color 0.15s ease;
+      }
+
+      .search-input::placeholder {
+        color: #6b7485;
+      }
+
+      .search-input:focus {
+        border-color: var(--accent);
+      }
+
+      .filter-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .filter-btn {
+        padding: 7px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: #14171f;
+        color: #c5cddc;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          background 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease;
+      }
+
+      .filter-btn:hover {
+        background: var(--surface-hover);
+        color: var(--text);
+      }
+
+      .filter-btn.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-dark);
+        font-weight: 700;
+      }
+
+      .lesson-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: 540px;
+        overflow-y: auto;
+        padding-right: 2px;
+      }
+
+      .lesson-item {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: #1e222b;
+        color: var(--text);
+        text-align: left;
+        cursor: pointer;
+        transition:
+          background 0.15s ease,
+          border-color 0.15s ease,
+          transform 0.1s ease;
+      }
+
+      .lesson-item:hover {
+        background: var(--surface-hover);
+        border-color: #3a4254;
+      }
+
+      .lesson-item.active {
+        border-color: var(--accent);
+        background: rgba(163, 230, 53, 0.08);
+      }
+
+      .item-thumb {
+        position: relative;
+        width: 96px;
+        aspect-ratio: 16 / 9;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #07080a;
+        flex-shrink: 0;
+      }
+
+      .item-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .done-badge {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--accent-dark);
+        font-size: 10px;
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      }
+
+      .item-content {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .item-title {
+        font-size: 13.5px;
+        font-weight: 700;
+        line-height: 1.32;
+        margin-bottom: 4px;
+        color: var(--text);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .item-meta {
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .empty-state {
+        padding: 20px 10px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      /* Toast Notification */
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: var(--accent);
+        color: var(--accent-dark);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 10px 16px;
+        border-radius: 10px;
+        opacity: 0;
+        transform: translateY(8px);
+        pointer-events: none;
+        transition: all 0.2s ease;
+        z-index: 100;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Slim Sticky Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="sim_homepage.html" class="brand" title="Back to Simulator Hub">
+          <div class="gna-badge">GNA IELTS</div>
+          <div class="brand-text">
+            <h1>Video <span>Lectures</span></h1>
+            <p>Global Nursing Assist · Practice Platform</p>
+          </div>
+        </a>
+        <div class="topbar-actions">
+          <a href="../dashboard-ielts.html" class="dash-link">Dashboard</a>
+          <div class="progress-pill" id="progressPill">0 / 36 done</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 68/32 Split Layout -->
+    <main class="container">
+      <div class="layout">
+        <!-- LEFT COLUMN: Video Player Card -->
+        <section class="card" aria-label="Video player">
+          <div class="player-shell" id="playerShell"></div>
+          <div class="player-info">
+            <div class="badge-row">
+              <span class="badge badge-skill" id="activeSkill">Reading</span>
+              <span class="badge badge-platform" id="activePlatform"
+                >YouTube (No-Cookie)</span
+              >
+              <span class="badge" id="activeDuration">2:06</span>
+            </div>
+            <h2 id="activeTitle">Loading lesson...</h2>
+            <p class="lesson-desc" id="activeDesc"></p>
+            <p class="credit-line" id="activeCredit"></p>
+            <div class="actions">
+              <button class="btn" id="toggleCompleteBtn" type="button">
+                ✓ Mark Complete
+              </button>
+              <button class="btn btn-primary" id="nextBtn" type="button">
+                Next →
+              </button>
+              <a
+                class="btn btn-amber"
+                id="openYoutubeLink"
+                href="#"
+                target="_blank"
+                rel="noopener"
+              >
+                ↗ Open on YouTube
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN: LESSON PLAYLIST Card -->
+        <aside class="card playlist-card" aria-label="Lesson playlist">
+          <div class="playlist-header">
+            <h2>LESSON PLAYLIST</h2>
+            <span class="count-badge" id="playlistCount">36</span>
+          </div>
+
+          <input
+            type="search"
+            class="search-input"
+            id="searchInput"
+            placeholder="Search lessons or topics..."
+            aria-label="Search lessons or topics"
+          />
+
+          <div
+            class="filter-pills"
+            id="filterPills"
+            role="tablist"
+            aria-label="Filter by IELTS skill"
+          >
+            <button class="filter-btn active" data-skill="All" type="button">
+              All
+            </button>
+            <button class="filter-btn" data-skill="Reading" type="button">
+              Reading
+            </button>
+            <button
+              class="filter-btn"
+              data-skill="Writing Task 1"
+              type="button"
+            >
+              Writing Task 1
+            </button>
+            <button
+              class="filter-btn"
+              data-skill="Writing Task 2"
+              type="button"
+            >
+              Writing Task 2
+            </button>
+            <button class="filter-btn" data-skill="Speaking" type="button">
+              Speaking
+            </button>
+            <button class="filter-btn" data-skill="Listening" type="button">
+              Listening
+            </button>
+          </div>
+
+          <div class="lesson-stack" id="lessonStack"></div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const STORAGE_KEY = "gna_ielts_completed_v10";
+
+      const DEFAULT_VIDEOS = [
+        {
+          id: "r1",
+          platform: "youtube",
+          mediaId: "03zd6iMZiME",
+          title: "IELTS Simon Reading part 1 - Introduction",
+          skill: "Reading",
+          duration: "2:06",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Overview of the 60-minute, 40-question IELTS Reading test and why it is fundamentally a vocabulary test.",
+        },
+        {
+          id: "r2",
+          platform: "youtube",
+          mediaId: "_s6prKcjthA",
+          title: "IELTS Simon Reading part 2 — Basic Techniques & Gap-Fill",
+          skill: "Reading",
+          duration: "22:08",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "The keyword technique, reading at normal speed, and strategies for all four types of gap-fill questions.",
+        },
+        {
+          id: "r3",
+          platform: "youtube",
+          mediaId: "EldnaunU-3o",
+          title: "IELTS Simon Reading part 3 True, False, Not given",
+          skill: "Reading",
+          duration: "21:21",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "How to distinguish True, False, and Not Given (and Yes/No/Not Given) statements using keyword matching.",
+        },
+        {
+          id: "r4",
+          platform: "youtube",
+          mediaId: "zi-OqdS97fI",
+          title: "IELTS Simon Reading part 4 Paragraph headings",
+          skill: "Reading",
+          duration: "21:39",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Do paragraph headings last, start with the shortest paragraph, and avoid distractor headings.",
+        },
+        {
+          id: "r5",
+          platform: "youtube",
+          mediaId: "IyRBVPvO5rg",
+          title: "IELTS Simon Reading part 5 Which paragraph contains",
+          skill: "Reading",
+          duration: "17:02",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Tackle 'which paragraph contains' questions last, underline keywords, and start with the easiest statements.",
+        },
+        {
+          id: "r6",
+          platform: "youtube",
+          mediaId: "jQF8CcPYegA",
+          title: "IELTS Simon Reading part 6 Multiple choice questions",
+          skill: "Reading",
+          duration: "21:23",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Using the keyword technique and elimination to handle multiple-choice questions efficiently.",
+        },
+        {
+          id: "r7",
+          platform: "youtube",
+          mediaId: "ANchPYnSMLI",
+          title: "IELTS Simon Reading part 7 Matching names",
+          skill: "Reading",
+          duration: "20:55",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Circle all names in the passage, start with the shortest description, and match claims to people.",
+        },
+        {
+          id: "r8",
+          platform: "youtube",
+          mediaId: "LVhuWWT8G7g",
+          title: "IELTS Simon Reading part 8 'Short answer' questions",
+          skill: "Reading",
+          duration: "8:36",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Follow word limits strictly and locate answers in order using keywords.",
+        },
+        {
+          id: "r9",
+          platform: "youtube",
+          mediaId: "BPtbSV-e2t8",
+          title: "IELTS Simon Reading part 9 Matching sentence endings",
+          skill: "Reading",
+          duration: "11:46",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Underline keywords in sentence endings first and match paraphrased meanings in order.",
+        },
+        {
+          id: "r10",
+          platform: "youtube",
+          mediaId: "cIFuhKt7CgM",
+          title: "IELTS Simon Reading part 10 Summary For Reading",
+          skill: "Reading",
+          duration: "7:03",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Recap of the 9 question types, keyword technique, timing (20 mins per passage), and practice advice.",
+        },
+        {
+          id: "w1",
+          platform: "youtube",
+          mediaId: "qr8MHDhKkNQ",
+          title:
+            "IELTS Simon Writing Task 1 Academic - lesson 1 - Introduction",
+          skill: "Writing Task 1",
+          duration: "8:26",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Overview of the 6 question types and the 4-paragraph report structure (no conclusion).",
+        },
+        {
+          id: "w2",
+          platform: "youtube",
+          mediaId: "XQ1rtFHbBYQ",
+          title: "IELTS Simon Writing Task 1 Academic - lesson 2 - Line graphs",
+          skill: "Writing Task 1",
+          duration: "15:38",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Comparing lines over time, selecting peaks and trends, and paraphrasing electricity production data.",
+        },
+        {
+          id: "w3",
+          platform: "youtube",
+          mediaId: "6AkE2tUdRNc",
+          title: "IELTS Simon Writing Task 1 Academic - lesson 3 - Bar charts",
+          skill: "Writing Task 1",
+          duration: "17:27",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Grouping bars, comparing global phone sales, and describing changes over time.",
+        },
+        {
+          id: "w4",
+          platform: "youtube",
+          mediaId: "GDk1PZ6avL0",
+          title: "IELTS Simon Writing Task 1 Academic - lesson 4 - Pie Charts",
+          skill: "Writing Task 1",
+          duration: "16:47",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Comparing proportions across countries and years, grouping categories, and handling 'Other'.",
+        },
+        {
+          id: "w5",
+          platform: "youtube",
+          mediaId: "31dPxq1FczE",
+          title: "IELTS Simon Writing Task 1 Academic - lesson 5 - Tables",
+          skill: "Writing Task 1",
+          duration: "14:20",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Selecting 6–10 key figures from 20 and comparing tourist visits versus spending.",
+        },
+        {
+          id: "w6",
+          platform: "youtube",
+          mediaId: "PGI7yFSIjmk",
+          title:
+            "IELTS Simon Writing Task 1 Academic - lesson 6 - Comparing Two different charts",
+          skill: "Writing Task 1",
+          duration: "16:30",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "How to write separate overview sentences and detail paragraphs for a bar chart + pie chart.",
+        },
+        {
+          id: "w7",
+          platform: "youtube",
+          mediaId: "CZjrQ91mTAg",
+          title:
+            "IELTS Simon Writing Task 1 Academic - lesson 7 - Process diagram",
+          skill: "Writing Task 1",
+          duration: "17:07",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Using sequencing language and passive verbs to describe glass production and recycling.",
+        },
+        {
+          id: "w8",
+          platform: "youtube",
+          mediaId: "FabczSfT_Jo",
+          title:
+            "IELTS Simon Writing Task 1 Academic - lesson 8 - Comparison diagram & Summary",
+          skill: "Writing Task 1",
+          duration: "20:44",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Comparing before/after plans, choosing verb tenses, and summarizing maps.",
+        },
+        {
+          id: "wt2_2",
+          platform: "youtube",
+          mediaId: "DBfnwL0knUM",
+          title: "IELTS Simon Writing Task 2 - Lesson 2 - Introductions",
+          skill: "Writing Task 2",
+          duration: "16:15",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "The 2-sentence introduction method (topic + general answer) across all four question types.",
+        },
+        {
+          id: "wt2_3",
+          platform: "youtube",
+          mediaId: "Q0T0rDX5xOM",
+          title: "IELTS Simon Writing Task 2 - Lesson 3 - Main Body paragraphs",
+          skill: "Writing Task 2",
+          duration: "17:33",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "'Firstly, secondly, finally' vs. 'Idea, explain, example' structures and topic vocabulary.",
+        },
+        {
+          id: "wt2_4",
+          platform: "youtube",
+          mediaId: "o_lWKnlb3Uc",
+          title: "IELTS Simon Writing Task 2 - Lesson 4 - Conclusions",
+          skill: "Writing Task 2",
+          duration: "12:53",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Writing concise one-sentence conclusions with no new information by paraphrasing your introduction.",
+        },
+        {
+          id: "wt2_5",
+          platform: "youtube",
+          mediaId: "k-7fHpXYOoQ",
+          title: "IELTS Simon Writing Task 2 - Lesson 5 - Planning",
+          skill: "Writing Task 2",
+          duration: "15:58",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "The 10-minute, 3-step essay plan: understand the question, structure 4 paragraphs, and brainstorm.",
+        },
+        {
+          id: "wt2_6",
+          platform: "youtube",
+          mediaId: "xzrquM2uO7Q",
+          title: "IELTS Simon Writing Task 2 - Lesson 6 - Opinion essays",
+          skill: "Writing Task 2",
+          duration: "17:30",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Step-by-step Band 9 opinion essay on government spending on space programs vs. public services.",
+        },
+        {
+          id: "wt2_7",
+          platform: "youtube",
+          mediaId: "c5JUcCwqu-o",
+          title: "IELTS Simon Writing Task 2 - Lesson 7 - Discussion essays",
+          skill: "Writing Task 2",
+          duration: "18:17",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Band 9 discussion essay on competition vs. cooperation in children.",
+        },
+        {
+          id: "wt2_8",
+          platform: "youtube",
+          mediaId: "Ek58JLEEcTc",
+          title:
+            "IELTS Simon Writing Task 2 - Lesson 8 - Problem and Solution essay",
+          skill: "Writing Task 2",
+          duration: "17:47",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Causes and solutions for student behavior problems in schools.",
+        },
+        {
+          id: "wt2_9",
+          platform: "youtube",
+          mediaId: "v3LmZ9k5_Q0",
+          title: "IELTS Simon Writing Task 2 - Lesson 9 - Two part questions",
+          skill: "Writing Task 2",
+          duration: "17:06",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Answering both parts of a two-part question on news editors and bad vs. good news.",
+        },
+        {
+          id: "wt2_10",
+          platform: "youtube",
+          mediaId: "Brv4bS8_es0",
+          title:
+            "IELTS Simon Writing Task 2 - Lesson 10 - Extra help for Agree or disagree questions",
+          skill: "Writing Task 2",
+          duration: "10:51",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Choosing and structuring a strong opinion vs. a partly agree (balanced) essay.",
+        },
+        {
+          id: "wt2_11",
+          platform: "youtube",
+          mediaId: "6BRCOGpr5R8",
+          title:
+            "IELTS Simon Writing Task 2 - Lesson 11 - Summary For Writing Task 2",
+          skill: "Writing Task 2",
+          duration: "3:25",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Course recap and the two pillars of a high score: exam techniques and general English.",
+        },
+        {
+          id: "sp1",
+          platform: "youtube",
+          mediaId: "s-HZIk0l3sU",
+          title: "IELTS Simon Speaking Lesson 1&2 — Overview & Part 1",
+          skill: "Speaking",
+          duration: "17:29",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Speaking test format, 4 scoring criteria, and the Answer + Reason technique for Part 1.",
+        },
+        {
+          id: "sp2",
+          platform: "youtube",
+          mediaId: "n12uzs_79P8",
+          title: "IELTS Simon Speaking Lesson 3&4 — Part 2: Person & Place",
+          skill: "Speaking",
+          duration: "33:14",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Preparing vocabulary themes and 2-minute sample answers for describing a person and a place.",
+        },
+        {
+          id: "sp3",
+          platform: "youtube",
+          mediaId: "CVFMJwNwgVU",
+          title: "IELTS Simon Speaking Lesson 5&6 — Part 2: Object & Event",
+          skill: "Speaking",
+          duration: "31:24",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Using a versatile wristwatch for objects and chronological storytelling for events.",
+        },
+        {
+          id: "sp4",
+          platform: "youtube",
+          mediaId: "v5ekN5gt-uE",
+          title:
+            "IELTS Simon Speaking Lesson 7&8 — Part 2: Activity & Favorites",
+          skill: "Speaking",
+          duration: "25:50",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Vocabulary themes for hobbies, sports, games, books, films, music, and websites.",
+        },
+        {
+          id: "sp5",
+          platform: "youtube",
+          mediaId: "JXMxiGTzlds",
+          title: "IELTS Simon Speaking Lesson 9&10 — Unusual Topics & Part 3",
+          skill: "Speaking",
+          duration: "23:30",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Handling unusual Part 2 cue cards and the 4-step Answer, Explain, Example, Alternative method for Part 3.",
+        },
+        {
+          id: "sp6",
+          platform: "youtube",
+          mediaId: "-aWa_K1A3Ow",
+          title: "IELTS Speaking for Band 7 and How to practice at home",
+          skill: "Speaking",
+          duration: "4:46",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Upgrading basic adjectives and the 4-step home practice routine: Plan, Record, Transcribe, Improve.",
+        },
+        {
+          id: "l1",
+          platform: "youtube",
+          mediaId: "m-eDbbcRrUI",
+          title: "IELTS Simon Listening Lesson 1",
+          skill: "Listening",
+          duration: "11:17",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Overview of the 30-minute IELTS Listening test (plus 10 minutes to transfer answers), 40 questions across 4 sections, reading ahead during breaks, underlining keywords, and spelling tips.",
+        },
+        {
+          id: "l2",
+          platform: "youtube",
+          mediaId: "FJWdDVcKUwY",
+          title:
+            "IELTS Simon Listening Part 2 Diagram gap fill, multiple choice questions",
+          skill: "Listening",
+          duration: "15:07",
+          credit: "Open IELTS (YouTube)",
+          description:
+            "Practical walkthroughs for Section 1 basic gap-fills, Section 2 diagram labelling and matching, Section 3 multiple-choice synonym traps, and Section 4 academic lecture gap-fills.",
+        },
+      ];
+
+      function loadCompleted() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveCompleted(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch {}
+      }
+
+      let completed = loadCompleted();
+      let activeId = DEFAULT_VIDEOS[0].id;
+      let activeSkillFilter = "All";
+      let searchTerm = "";
+
+      const playerShell = document.getElementById("playerShell");
+      const lessonStackEl = document.getElementById("lessonStack");
+      const playlistCountEl = document.getElementById("playlistCount");
+      const progressPillEl = document.getElementById("progressPill");
+      const toastEl = document.getElementById("toast");
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        setTimeout(() => toastEl.classList.remove("show"), 2000);
+      }
+
+      function isPlaceholder(video) {
+        return (
+          video.mediaId.startsWith("REPLACE_ID_") ||
+          video.mediaId.startsWith("PLACEHOLDER_")
+        );
+      }
+
+      function getThumbnail(video) {
+        if (video.platform === "youtube" && !isPlaceholder(video)) {
+          return `https://img.youtube.com/vi/${video.mediaId}/hqdefault.jpg`;
+        }
+        return (
+          "data:image/svg+xml;charset=UTF-8," +
+          encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+            <rect width="640" height="360" fill="#11141a"/>
+            <text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="#a3e635" font-family="sans-serif" font-size="28" font-weight="bold">${video.skill.toUpperCase()} LESSON</text>
+            <text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" fill="#98a2b3" font-family="sans-serif" font-size="18">Coming Soon</text>
+          </svg>`,
+          )
+        );
+      }
+
+      function buildYouTubeEmbedUrl(mediaId) {
+        const originParam = window.location.protocol.startsWith("http")
+          ? `&origin=${encodeURIComponent(window.location.origin)}`
+          : "";
+        return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(mediaId)}?autoplay=1&rel=0&cc_load_policy=1&playsinline=1${originParam}`;
+      }
+
+      function updateHeaderProgress() {
+        const doneCount = completed.filter((id) =>
+          DEFAULT_VIDEOS.some((v) => v.id === id),
+        ).length;
+        progressPillEl.textContent = `${doneCount} / ${DEFAULT_VIDEOS.length} done`;
+      }
+
+      function renderPlayer() {
+        const video =
+          DEFAULT_VIDEOS.find((v) => v.id === activeId) || DEFAULT_VIDEOS[0];
+        if (!video) return;
+
+        document.getElementById("activeSkill").textContent = video.skill;
+        document.getElementById("activePlatform").textContent =
+          video.platform === "wistia" ? "Wistia Embed" : "YouTube (No-Cookie)";
+        document.getElementById("activeDuration").textContent = video.duration;
+        document.getElementById("activeTitle").textContent = video.title;
+        document.getElementById("activeDesc").textContent = video.description;
+
+        const watchUrl = `https://www.youtube.com/watch?v=${video.mediaId}`;
+        const creditEl = document.getElementById("activeCredit");
+        const openLink = document.getElementById("openYoutubeLink");
+
+        if (video.platform === "youtube" && !isPlaceholder(video)) {
+          creditEl.innerHTML = `Credit: <a href="${watchUrl}" target="_blank" rel="noopener">${video.credit}</a>`;
+          openLink.href = watchUrl;
+          openLink.style.display = "inline-flex";
+        } else {
+          creditEl.textContent = `Credit: ${video.credit}`;
+          openLink.style.display = "none";
+        }
+
+        const isDone = completed.includes(video.id);
+        const completeBtn = document.getElementById("toggleCompleteBtn");
+        completeBtn.textContent = isDone ? "✓ Completed" : "✓ Mark Complete";
+        completeBtn.className = isDone ? "btn btn-completed" : "btn";
+
+        playerShell.innerHTML = `
+        <div class="facade" id="videoFacade" aria-label="Play ${video.title}">
+          <img src="${getThumbnail(video)}" alt="${video.title}" />
+          <button class="play-btn" type="button" aria-label="Play video"></button>
+          <span class="facade-hint">Click to load ${video.platform === "wistia" ? "Wistia" : "YouTube"} player</span>
+        </div>
+      `;
+
+        document.getElementById("videoFacade").addEventListener(
+          "click",
+          () => {
+            if (isPlaceholder(video)) {
+              showToast(
+                "Sample slot — replace with a real YouTube or Wistia ID.",
+              );
+              return;
+            }
+            const iframe = document.createElement("iframe");
+            if (video.platform === "wistia") {
+              iframe.src = `https://fast.wistia.net/embed/iframe/${encodeURIComponent(video.mediaId)}?autoPlay=true&seo=false&videoFoam=true`;
+              iframe.allow = "autoplay; fullscreen; picture-in-picture";
+            } else {
+              iframe.src = buildYouTubeEmbedUrl(video.mediaId);
+              iframe.referrerPolicy = "strict-origin-when-cross-origin";
+              iframe.allow =
+                "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+            }
+            iframe.title = video.title;
+            iframe.allowFullscreen = true;
+            playerShell.replaceChildren(iframe);
+          },
+          { once: true },
+        );
+      }
+
+      function getFilteredVideos() {
+        const q = searchTerm.trim().toLowerCase();
+        return DEFAULT_VIDEOS.filter((v) => {
+          const matchesSkill =
+            activeSkillFilter === "All" || v.skill === activeSkillFilter;
+          const matchesSearch =
+            !q ||
+            v.title.toLowerCase().includes(q) ||
+            v.skill.toLowerCase().includes(q) ||
+            v.description.toLowerCase().includes(q);
+          return matchesSkill && matchesSearch;
+        });
+      }
+
+      function renderPlaylist() {
+        const filtered = getFilteredVideos();
+        playlistCountEl.textContent = filtered.length;
+
+        if (filtered.length === 0) {
+          const message = searchTerm.trim()
+            ? "No lessons match your search."
+            : "No lessons added to this section yet.";
+          lessonStackEl.innerHTML = `<div class="empty-state">${message}</div>`;
+          return;
+        }
+
+        lessonStackEl.innerHTML = filtered
+          .map((v) => {
+            const isActive = v.id === activeId;
+            const isDone = completed.includes(v.id);
+            return `
+            <button class="lesson-item ${isActive ? "active" : ""}" data-id="${v.id}" type="button">
+              <div class="item-thumb">
+                <img src="${getThumbnail(v)}" alt="" loading="lazy" />
+                ${isDone ? `<span class="done-badge" aria-label="Completed">✓</span>` : ""}
+              </div>
+              <div class="item-content">
+                <div class="item-title">${v.title}</div>
+                <div class="item-meta">${v.skill} • ${v.duration}</div>
+              </div>
+            </button>
+          `;
+          })
+          .join("");
+
+        lessonStackEl.querySelectorAll(".lesson-item").forEach((el) => {
+          el.addEventListener("click", () => {
+            activeId = el.dataset.id;
+            renderPlayer();
+            renderPlaylist();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        });
+      }
+
+      // Action Buttons
+      document
+        .getElementById("toggleCompleteBtn")
+        .addEventListener("click", () => {
+          if (completed.includes(activeId)) {
+            completed = completed.filter((id) => id !== activeId);
+            showToast("Marked incomplete");
+          } else {
+            completed.push(activeId);
+            showToast("Lesson marked complete!");
+          }
+          saveCompleted(completed);
+          updateHeaderProgress();
+          renderPlayer();
+          renderPlaylist();
+        });
+
+      document.getElementById("nextBtn").addEventListener("click", () => {
+        const idx = DEFAULT_VIDEOS.findIndex((v) => v.id === activeId);
+        activeId = DEFAULT_VIDEOS[(idx + 1) % DEFAULT_VIDEOS.length].id;
+        renderPlayer();
+        renderPlaylist();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Search & Skill Filter Pills
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        searchTerm = e.target.value;
+        renderPlaylist();
+      });
+
+      document.querySelectorAll("#filterPills .filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll("#filterPills .filter-btn")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeSkillFilter = btn.dataset.skill;
+          renderPlaylist();
+        });
+      });
+
+      // Initial Render
+      updateHeaderProgress();
+      renderPlayer();
+      renderPlaylist();
+    </script>
+  </body>
+</html>

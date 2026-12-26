@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GNA IELTS • Listening Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .contrast-high {
+        background-color: #000000 !important;
+        color: #ffff00 !important;
+      }
+      .contrast-high .card-surface {
+        background-color: #111111 !important;
+        border-color: #ffff00 !important;
+        color: #ffff00 !important;
+      }
+      .contrast-high input,
+      .contrast-high select {
+        background-color: #000000 !important;
+        color: #ffff00 !important;
+        border-color: #ffff00 !important;
+      }
+      .contrast-high .muted-text {
+        color: #e5e7eb !important;
+      }
+
+      /* Larger, clearer default text inside the question workspace */
+      #questionsContainer {
+        font-size: 1.08rem;
+        line-height: 1.65;
+      }
+      #questionsContainer .text-sm {
+        font-size: 1.05rem !important;
+        line-height: 1.6 !important;
+      }
+      #questionsContainer .text-xs {
+        font-size: 0.9rem !important;
+      }
+      #questionsContainer h3 {
+        font-size: 1.25rem !important;
+      }
+      #questionsContainer input[type="text"],
+      #questionsContainer select {
+        font-size: 1rem !important;
+        padding: 0.45rem 0.65rem !important;
+      }
+
+      #questionsContainer.size-std {
+        font-size: 0.95rem;
+      }
+      #questionsContainer.size-std .text-sm {
+        font-size: 0.9rem !important;
+      }
+      #questionsContainer.size-lg {
+        font-size: 1.12rem;
+      }
+      #questionsContainer.size-lg .text-sm {
+        font-size: 1.08rem !important;
+      }
+      #questionsContainer.size-xl {
+        font-size: 1.25rem;
+      }
+      #questionsContainer.size-xl .text-sm {
+        font-size: 1.2rem !important;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+    <!-- Sticky Two-Bar Header -->
+    <header class="sticky top-0 z-30 shadow-md">
+      <!-- Top White Brand & Controls Bar -->
+      <div class="bg-white text-slate-900 border-b border-slate-200">
+        <div
+          class="w-full px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3"
+        >
+          <!-- Left: Clickable Red Badge + Title -->
+          <div class="flex items-center gap-3">
+            <a
+              href="sim_homepage.html"
+              title="Back to Simulator Homepage"
+              class="bg-[#e11d48] hover:bg-[#be123c] text-white font-extrabold text-sm sm:text-base px-3.5 py-2 rounded-lg tracking-wide shadow-sm transition whitespace-nowrap"
+            >
+              GNA IELTS
+            </a>
+            <div class="leading-tight">
+              <div class="text-sm sm:text-base font-bold text-slate-900">
+                Listening Simulator
+              </div>
+              <div id="activeTestSubtitle" class="text-xs text-slate-500">
+                GNA Practice Platform
+              </div>
+            </div>
+          </div>
+
+          <!-- Middle/Right: Test Selector + A-/A/A+ + Finish & Score -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select
+              id="testSelector"
+              onchange="switchTest(this.value)"
+              class="bg-white border border-slate-300 text-slate-900 text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2 outline-none focus:ring-2 focus:ring-blue-500 shadow-sm min-w-[200px]"
+            >
+              <option value="">Scanning books...</option>
+            </select>
+
+            <!-- Text Size Pill Group (A- / A / A+) -->
+            <div
+              class="inline-flex items-center bg-white border border-slate-300 rounded-xl px-1.5 py-1 shadow-sm"
+            >
+              <button
+                onclick="setTextSize('text-sm')"
+                title="Standard text"
+                class="px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100 rounded-lg transition"
+              >
+                A-
+              </button>
+              <button
+                onclick="setTextSize('text-base')"
+                title="Large text"
+                class="px-2.5 py-1 text-sm font-bold text-slate-900 hover:bg-slate-100 rounded-lg transition"
+              >
+                A
+              </button>
+              <button
+                onclick="setTextSize('text-lg')"
+                title="Extra large text"
+                class="px-2.5 py-1 text-base font-bold text-slate-900 hover:bg-slate-100 rounded-lg transition"
+              >
+                A+
+              </button>
+            </div>
+
+            <!-- Finish & Score Button -->
+            <button
+              onclick="openReview()"
+              class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold bg-[#2563eb] hover:bg-[#1d4ed8] text-white px-4 py-2 rounded-xl shadow-sm transition"
+            >
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                viewBox="0 0 24 24"
+              >
+                <circle cx="12" cy="12" r="9"></circle>
+                <path
+                  d="M8.5 12.5l2.5 2.5 4.5-5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+              Finish &amp; Score
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Dark Audio Bar -->
+      <div class="bg-[#0f172a] text-white border-t border-slate-800">
+        <div class="w-full px-4 sm:px-6 lg:px-8 py-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2.5 text-xs">
+              <span
+                class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#2563eb] text-white shrink-0"
+              >
+                <svg
+                  class="w-3 h-3 ml-0.5"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"
+                  ></path>
+                </svg>
+              </span>
+              <span
+                id="audioPartLabel"
+                class="font-bold tracking-wide text-slate-100 uppercase"
+                >Part 1 Audio</span
+              >
+              <span
+                class="text-slate-400 font-mono text-[11px] hidden sm:inline"
+                >•</span
+              >
+              <span
+                id="timerDisplay"
+                class="font-mono text-xs font-bold tracking-wider text-slate-200"
+                >30:00</span
+              >
+              <button
+                id="timerToggleBtn"
+                onclick="toggleTimer()"
+                class="text-[11px] bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2 py-0.5 rounded font-medium transition"
+              >
+                Pause
+              </button>
+              <button
+                onclick="resetTimer()"
+                title="Reset Timer"
+                class="text-[11px] text-slate-300 hover:text-white px-1"
+              >
+                ↺
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                onclick="openSettings()"
+                class="text-[11px] font-medium bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-2.5 py-1 rounded-lg transition"
+              >
+                ⚙ Settings
+              </button>
+              <button
+                id="togglePlayerBtn"
+                onclick="toggleDrivePlayer()"
+                class="text-[11px] font-medium bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-2.5 py-1 rounded-lg transition"
+              >
+                Hide Player
+              </button>
+            </div>
+          </div>
+          <div
+            id="drivePlayerWrapper"
+            class="w-full h-[76px] bg-[#202124] rounded-lg overflow-hidden border border-slate-700 transition-all duration-200"
+          >
+            <iframe
+              id="driveAudioFrame"
+              src=""
+              class="w-full h-[175px] border-0 -mt-3"
+              allow="autoplay"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="w-full px-4 sm:px-6 lg:px-8 py-6 pb-28 flex-1 space-y-5">
+      <div
+        class="card-surface bg-white border border-slate-200 rounded-xl px-6 py-4 shadow-sm flex flex-wrap items-center justify-between gap-2"
+      >
+        <div>
+          <h2
+            id="partTitle"
+            class="text-xl sm:text-2xl font-bold text-slate-900"
+          >
+            Part 1
+          </h2>
+          <p id="partSubtitle" class="muted-text text-base text-slate-600">
+            Listen and answer questions 1–10.
+          </p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button
+            onclick="loadPart(1)"
+            id="topPartBtn1"
+            class="px-3 py-1.5 text-sm font-semibold rounded-md transition"
+          >
+            Part 1
+          </button>
+          <button
+            onclick="loadPart(2)"
+            id="topPartBtn2"
+            class="px-3 py-1.5 text-sm font-semibold rounded-md transition"
+          >
+            Part 2
+          </button>
+          <button
+            onclick="loadPart(3)"
+            id="topPartBtn3"
+            class="px-3 py-1.5 text-sm font-semibold rounded-md transition"
+          >
+            Part 3
+          </button>
+          <button
+            onclick="loadPart(4)"
+            id="topPartBtn4"
+            class="px-3 py-1.5 text-sm font-semibold rounded-md transition"
+          >
+            Part 4
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="questionsContainer"
+        class="card-surface bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-sm space-y-6 size-lg"
+      ></div>
+    </main>
+
+    <!-- Bottom Sticky IELTS Navigator -->
+    <footer
+      class="fixed bottom-0 inset-x-0 z-20 bg-white border-t border-slate-300 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]"
+    >
+      <div
+        class="w-full px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-2"
+      >
+        <button
+          onclick="navigatePart(-1)"
+          id="prevPartBtn"
+          class="shrink-0 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 disabled:opacity-40 transition"
+        >
+          ← Prev Part
+        </button>
+        <div
+          id="bottomNavPills"
+          class="flex-1 overflow-x-auto flex items-center gap-1 py-1 px-1"
+        ></div>
+        <button
+          onclick="navigatePart(1)"
+          id="nextPartBtn"
+          class="shrink-0 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white disabled:opacity-40 transition"
+        >
+          Next Part →
+        </button>
+      </div>
+    </footer>
+
+    <!-- Settings Modal -->
+    <div
+      id="settingsModal"
+      class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white text-slate-900 rounded-xl max-w-sm w-full p-5 shadow-xl space-y-4"
+      >
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-base">Test Display Settings</h3>
+          <button onclick="closeSettings()" class="text-slate-500 text-lg">
+            ×
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            onclick="setTextSize('text-sm')"
+            class="border rounded-lg py-1.5 text-xs"
+          >
+            Standard
+          </button>
+          <button
+            onclick="setTextSize('text-base')"
+            class="border rounded-lg py-1.5 text-xs"
+          >
+            Large
+          </button>
+          <button
+            onclick="setTextSize('text-lg')"
+            class="border rounded-lg py-1.5 text-xs"
+          >
+            XL
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            onclick="setContrast('normal')"
+            class="border rounded-lg py-1.5 text-xs"
+          >
+            Normal
+          </button>
+          <button
+            onclick="setContrast('high')"
+            class="border bg-black text-yellow-300 rounded-lg py-1.5 text-xs"
+          >
+            High Contrast
+          </button>
+        </div>
+        <div class="pt-2 border-t flex justify-between">
+          <button
+            id="clearAnswersBtn"
+            onclick="confirmClearAllAnswers()"
+            class="text-xs font-semibold text-red-600"
+          >
+            Clear All Answers
+          </button>
+          <button
+            onclick="closeSettings()"
+            class="px-4 py-1.5 bg-slate-900 text-white text-xs rounded-lg"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Review Modal -->
+    <div
+      id="reviewModal"
+      class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white text-slate-900 rounded-xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden"
+      >
+        <div class="px-5 py-4 border-b flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-base">Answer Summary</h3>
+            <p id="reviewCountLabel" class="text-xs text-slate-500">
+              0 of 40 answered
+            </p>
+          </div>
+          <button onclick="closeReview()" class="text-slate-500 text-xl">
+            ×
+          </button>
+        </div>
+        <div
+          id="reviewGrid"
+          class="p-5 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"
+        ></div>
+        <div
+          class="px-5 py-3 border-t bg-slate-50 flex flex-wrap items-center justify-between gap-2"
+        >
+          <span
+            id="saveScoreStatus"
+            class="hidden text-xs font-semibold text-emerald-700"
+          ></span>
+          <div class="flex items-center gap-2 ml-auto">
+            <button
+              type="button"
+              onclick="saveListeningScore()"
+              class="px-4 py-1.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-lg text-xs font-bold transition"
+            >
+              Save Score to Dashboard
+            </button>
+            <button
+              type="button"
+              onclick="closeReview()"
+              class="px-4 py-1.5 border bg-white rounded-lg text-xs font-semibold"
+            >
+              Back to Test
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function saveScoreToDashboard(skill, title, band, raw = "") {
+        try {
+          const history = JSON.parse(
+            localStorage.getItem("gna_score_history") || "[]",
+          );
+          history.unshift({
+            skill,
+            title,
+            band,
+            raw,
+            date: new Date().toLocaleDateString(),
+          });
+          localStorage.setItem(
+            "gna_score_history",
+            JSON.stringify(history.slice(0, 50)),
+          );
+        } catch (e) {}
+      }
+
+      function convertListeningBand(score) {
+        if (score >= 39) return 9.0;
+        if (score >= 37) return 8.5;
+        if (score >= 35) return 8.0;
+        if (score >= 32) return 7.5;
+        if (score >= 30) return 7.0;
+        if (score >= 26) return 6.5;
+        if (score >= 23) return 6.0;
+        if (score >= 18) return 5.5;
+        if (score >= 16) return 5.0;
+        if (score >= 13) return 4.5;
+        if (score >= 10) return 4.0;
+        if (score >= 8) return 3.5;
+        if (score >= 6) return 3.0;
+        return 2.5;
+      }
+
+      function saveListeningScore() {
+        const test = allTests[activeTestId];
+        if (!test) return;
+        const saved = getSavedAnswers();
+        let answeredCount = 0;
+        for (let i = 1; i <= 40; i++) {
+          if (isQuestionAnswered(i)) answeredCount++;
+        }
+
+        let band = "—";
+        let raw = `${answeredCount} / 40 answered`;
+        if (Array.isArray(test.answers) && test.answers.length > 0) {
+          let score = 0;
+          test.answers.forEach((item) => {
+            const u = (saved[String(item.q)] || "").trim().toUpperCase();
+            if (
+              u &&
+              Array.isArray(item.a) &&
+              item.a.some((a) => String(a).trim().toUpperCase() === u)
+            ) {
+              score++;
+            }
+          });
+          band = convertListeningBand(score).toFixed(1);
+          raw = `${score} / ${test.answers.length}`;
+        }
+
+        saveScoreToDashboard(
+          "Listening",
+          test.title || activeTestId,
+          band,
+          raw,
+        );
+        const statusEl = document.getElementById("saveScoreStatus");
+        if (statusEl) {
+          statusEl.textContent = `✓ Saved to Dashboard (${raw}${band !== "—" ? ` • Band ${band}` : ""})`;
+          statusEl.classList.remove("hidden");
+        }
+      }
+
+      let allTests = {};
+      let groupedBooks = {};
+      let testKeys = [];
+      let activeTestId = null;
+      let currentPart = 1;
+      let answersByTest = {};
+      let timerSeconds = 30 * 60;
+      let timerRunning = true;
+      let timerInterval = null;
+      let playerVisible = true;
+      let clearConfirmPending = false;
+
+      function collectLoadedTests() {
+        const merged = {};
+        const groups = {};
+
+        const addFromSource = (source) => {
+          if (!source) return;
+          Object.keys(source).forEach((bookKey) => {
+            const bookObj = source[bookKey];
+            if (!bookObj || !bookObj.tests) return;
+
+            const bookNum = bookKey.replace(/\D/g, "");
+            const label =
+              bookObj.bookTitle || (bookNum ? `GNA IELTS ${bookNum}` : bookKey);
+
+            Object.keys(bookObj.tests).forEach((tKey) => {
+              const test = bookObj.tests[tKey];
+              if (test && Array.isArray(test.parts)) {
+                merged[tKey] = test;
+                if (!groups[bookKey]) groups[bookKey] = { label, tests: [] };
+                if (!groups[bookKey].tests.some((item) => item.key === tKey)) {
+                  groups[bookKey].tests.push({
+                    key: tKey,
+                    title: test.title || tKey,
+                  });
+                }
+              }
+            });
+          });
+        };
+
+        addFromSource(window.GNA_BOOKS);
+        addFromSource(window.GNA_LISTENING_BOOKS);
+
+        Object.keys(groups).forEach((bk) => {
+          groups[bk].tests.sort((a, b) =>
+            a.key.localeCompare(b.key, undefined, { numeric: true }),
+          );
+        });
+
+        allTests = merged;
+        groupedBooks = groups;
+        testKeys = Object.keys(allTests).sort((a, b) =>
+          a.localeCompare(b, undefined, { numeric: true }),
+        );
+      }
+
+      function populateTestSelector() {
+        const sel = document.getElementById("testSelector");
+        if (!sel) return;
+        if (testKeys.length === 0) {
+          sel.innerHTML = `<option value="">No listening tests found</option>`;
+          return;
+        }
+
+        const sortedBookKeys = Object.keys(groupedBooks).sort((a, b) =>
+          a.localeCompare(b, undefined, { numeric: true }),
+        );
+        sel.innerHTML = sortedBookKeys
+          .map((bk) => {
+            const group = groupedBooks[bk];
+            const options = group.tests
+              .map((t) => `<option value="${t.key}">${t.title}</option>`)
+              .join("");
+            return `<optgroup label="${group.label}">${options}</optgroup>`;
+          })
+          .join("");
+
+        if (!activeTestId || !allTests[activeTestId])
+          activeTestId = testKeys[0];
+        sel.value = activeTestId;
+      }
+
+      function autoListeningBooks() {
+        const paths = [];
+        for (let b = 2; b <= 20; b++) {
+          for (let t = 1; t <= 4; t++) {
+            paths.push(`gna_books/book${b}/book${b}_listening_test${t}.js`);
+          }
+        }
+
+        let remaining = paths.length;
+        const finishOne = () => {
+          remaining--;
+          if (remaining === 0) {
+            collectLoadedTests();
+            populateTestSelector();
+            if (
+              activeTestId &&
+              !document.getElementById("questionsContainer").innerHTML.trim()
+            ) {
+              switchTest(activeTestId);
+            }
+          }
+        };
+
+        paths.forEach((src) => {
+          const s = document.createElement("script");
+          s.src = src;
+          s.async = false;
+          s.onload = () => {
+            collectLoadedTests();
+            populateTestSelector();
+            if (!activeTestId && testKeys.length > 0) switchTest(testKeys[0]);
+            finishOne();
+          };
+          s.onerror = () => {
+            s.remove();
+            finishOne();
+          };
+          document.body.appendChild(s);
+        });
+      }
+
+      function getSavedAnswers() {
+        if (!answersByTest[activeTestId]) answersByTest[activeTestId] = {};
+        return answersByTest[activeTestId];
+      }
+
+      function switchTest(testId) {
+        if (!allTests[testId]) return;
+        activeTestId = testId;
+        const sub = document.getElementById("activeTestSubtitle");
+        if (sub) sub.textContent = allTests[testId].title || testId;
+        const sel = document.getElementById("testSelector");
+        if (sel) sel.value = testId;
+        loadPart(1);
+      }
+
+      function formatTime(sec) {
+        return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+      }
+      function updateTimerUI() {
+        const display = document.getElementById("timerDisplay");
+        const btn = document.getElementById("timerToggleBtn");
+        if (display) display.textContent = formatTime(timerSeconds);
+        if (btn) btn.textContent = timerRunning ? "Pause" : "Resume";
+      }
+      function startTimerLoop() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          if (timerRunning && timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerUI();
+          }
+        }, 1000);
+      }
+      function toggleTimer() {
+        timerRunning = !timerRunning;
+        updateTimerUI();
+      }
+      function resetTimer() {
+        timerSeconds = 30 * 60;
+        timerRunning = true;
+        updateTimerUI();
+      }
+
+      function toggleDrivePlayer() {
+        playerVisible = !playerVisible;
+        const w = document.getElementById("drivePlayerWrapper");
+        const btn = document.getElementById("togglePlayerBtn");
+        if (w) {
+          w.style.height = playerVisible ? "76px" : "0px";
+          w.style.opacity = playerVisible ? "1" : "0";
+        }
+        if (btn)
+          btn.textContent = playerVisible ? "Hide Player" : "Show Player";
+      }
+
+      function bindAnswerListeners() {
+        const saved = getSavedAnswers();
+        document
+          .querySelectorAll(
+            "#questionsContainer input[data-q], #questionsContainer select[data-q]",
+          )
+          .forEach((el) => {
+            const q = el.dataset.q;
+            if (el.type === "radio") {
+              el.checked = saved[q] === el.value;
+              el.addEventListener("change", () => {
+                saved[q] = el.value;
+                renderBottomNav();
+              });
+            } else {
+              el.value = saved[q] || "";
+              el.addEventListener("input", () => {
+                saved[q] = el.value.trim();
+                renderBottomNav();
+              });
+              el.addEventListener("change", () => {
+                saved[q] = el.value.trim();
+                renderBottomNav();
+              });
+            }
+          });
+        document
+          .querySelectorAll("#questionsContainer [data-multi]")
+          .forEach((group) => {
+            const key = group.dataset.multi,
+              max = parseInt(group.dataset.max, 10),
+              existing = saved[key] || [];
+            const boxes = group.querySelectorAll('input[type="checkbox"]');
+            boxes.forEach((cb) => {
+              cb.checked = existing.includes(cb.value);
+              cb.addEventListener("change", () => {
+                const checked = Array.from(boxes)
+                  .filter((b) => b.checked)
+                  .map((b) => b.value);
+                if (checked.length > max) {
+                  cb.checked = false;
+                  return;
+                }
+                saved[key] = checked;
+                renderBottomNav();
+              });
+            });
+          });
+      }
+
+      function isQuestionAnswered(num) {
+        const saved = getSavedAnswers();
+        if (num >= 6 && num <= 8) return (saved["6-8"] || []).length >= num - 5;
+        if (num >= 16 && num <= 18)
+          return (saved["16-18"] || []).length >= num - 15;
+        if (num >= 19 && num <= 20)
+          return (saved["19-20"] || []).length >= num - 18;
+        return Boolean(saved[String(num)]);
+      }
+
+      function renderBottomNav() {
+        const c = document.getElementById("bottomNavPills");
+        if (!c) return;
+        let html = "";
+        for (let i = 1; i <= 40; i++) {
+          const ans = isQuestionAnswered(i),
+            cur = i >= (currentPart - 1) * 10 + 1 && i <= currentPart * 10;
+          const cls = ans
+            ? "bg-emerald-600 text-white border-emerald-600"
+            : cur
+              ? "bg-slate-900 text-white border-slate-900"
+              : "bg-slate-100 text-slate-700 border-slate-300";
+          html += `<button onclick="jumpToQuestion(${i})" class="shrink-0 w-7 h-7 rounded text-[11px] font-semibold border ${cls}">${i}</button>`;
+        }
+        c.innerHTML = html;
+        const prevBtn = document.getElementById("prevPartBtn");
+        const nextBtn = document.getElementById("nextPartBtn");
+        if (prevBtn) prevBtn.disabled = currentPart === 1;
+        if (nextBtn) nextBtn.disabled = currentPart === 4;
+      }
+
+      function jumpToQuestion(num) {
+        const t = Math.ceil(num / 10);
+        if (t !== currentPart) loadPart(t);
+      }
+      function navigatePart(delta) {
+        const n = currentPart + delta;
+        if (n >= 1 && n <= 4) loadPart(n);
+      }
+
+      function loadPart(partNum) {
+        const test = allTests[activeTestId];
+        if (!test) return;
+        const part = test.parts.find((p) => p.num === partNum);
+        if (!part) return;
+        currentPart = partNum;
+        const titleEl = document.getElementById("partTitle");
+        const subEl = document.getElementById("partSubtitle");
+        const audioLbl = document.getElementById("audioPartLabel");
+        const frame = document.getElementById("driveAudioFrame");
+        const qContainer = document.getElementById("questionsContainer");
+        if (titleEl) titleEl.textContent = part.title;
+        if (subEl) subEl.textContent = part.subtitle;
+        if (audioLbl) audioLbl.textContent = `PART ${part.num} AUDIO`;
+        if (frame) frame.src = part.embedUrl;
+        if (qContainer) qContainer.innerHTML = part.html;
+        [1, 2, 3, 4].forEach((n) => {
+          const btn = document.getElementById("topPartBtn" + n);
+          if (btn) {
+            btn.className =
+              n === partNum
+                ? "px-3 py-1.5 text-sm font-semibold rounded-md bg-slate-900 text-white transition"
+                : "px-3 py-1.5 text-sm font-semibold rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+          }
+        });
+        bindAnswerListeners();
+        renderBottomNav();
+      }
+
+      function openSettings() {
+        document.getElementById("settingsModal")?.classList.remove("hidden");
+      }
+      function closeSettings() {
+        document.getElementById("settingsModal")?.classList.add("hidden");
+      }
+      function setTextSize(cls) {
+        const c = document.getElementById("questionsContainer");
+        if (!c) return;
+        c.classList.remove(
+          "size-std",
+          "size-lg",
+          "size-xl",
+          "text-sm",
+          "text-base",
+          "text-lg",
+        );
+        const map = {
+          "text-sm": "size-std",
+          "text-base": "size-lg",
+          "text-lg": "size-xl",
+        };
+        c.classList.add(map[cls] || "size-lg");
+      }
+      function setContrast(mode) {
+        document.body.classList.toggle("contrast-high", mode === "high");
+      }
+      function confirmClearAllAnswers() {
+        const btn = document.getElementById("clearAnswersBtn");
+        if (!btn) return;
+        if (!clearConfirmPending) {
+          clearConfirmPending = true;
+          btn.textContent = "Click again to confirm";
+          setTimeout(() => {
+            clearConfirmPending = false;
+            btn.textContent = "Clear All Answers";
+          }, 3000);
+          return;
+        }
+        clearConfirmPending = false;
+        btn.textContent = "Clear All Answers";
+        answersByTest[activeTestId] = {};
+        loadPart(currentPart);
+        closeSettings();
+      }
+      function openReview() {
+        const saved = getSavedAnswers();
+        let count = 0,
+          html = "";
+        for (let i = 1; i <= 40; i++) {
+          let val =
+            i >= 6 && i <= 8
+              ? (saved["6-8"] || []).join(", ")
+              : i >= 16 && i <= 18
+                ? (saved["16-18"] || []).join(", ")
+                : i >= 19 && i <= 20
+                  ? (saved["19-20"] || []).join(", ")
+                  : saved[String(i)] || "";
+          if (isQuestionAnswered(i)) count++;
+          html += `<div class="border ${val ? "border-emerald-300 bg-emerald-50" : "border-slate-200 bg-slate-50"} rounded-lg px-2.5 py-2"><div class="font-bold text-slate-700">Q${i}</div><div class="truncate text-slate-600">${val || "—"}</div></div>`;
+        }
+        const grid = document.getElementById("reviewGrid");
+        const lbl = document.getElementById("reviewCountLabel");
+        const statusEl = document.getElementById("saveScoreStatus");
+        if (grid) grid.innerHTML = html;
+        if (lbl) lbl.textContent = `${count} of 40 answered`;
+        if (statusEl) statusEl.classList.add("hidden");
+        document.getElementById("reviewModal")?.classList.remove("hidden");
+      }
+      function closeReview() {
+        document.getElementById("reviewModal")?.classList.add("hidden");
+      }
+
+      collectLoadedTests();
+      populateTestSelector();
+      if (activeTestId) switchTest(activeTestId);
+      updateTimerUI();
+      startTimerLoop();
+      autoListeningBooks();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IELTS Academic Writing Simulator</title>
+    <!-- Font Awesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <!-- Inter Font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      * {
+        font-family: "Inter", sans-serif;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+        background-color: #f8fafc;
+        color: #0f172a;
+      }
+      .split-workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 44%) minmax(0, 56%);
+        height: calc(100vh - 56px - 44px);
+      }
+      @media (max-width: 768px) {
+        .split-workspace {
+          grid-template-columns: 1fr;
+          grid-template-rows: 40% 60%;
+        }
+      }
+      .custom-scroll::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      .custom-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ========================================================
+         1. UNIFIED TOP HEADER (Matches Reading, Listening & Speaking)
+         ======================================================== -->
+    <header
+      class="h-[56px] bg-white border-b border-slate-300 px-4 flex items-center justify-between gap-3 z-30 relative"
+    >
+      <div class="flex items-center gap-3 min-w-0">
+        <a
+          href="sim_homepage.html"
+          class="bg-[#e11d48] hover:bg-[#be123c] text-white font-extrabold text-xs sm:text-sm px-2.5 py-1 rounded tracking-tight shrink-0 whitespace-nowrap transition"
+          title="Back to Simulator Homepage"
+          >GNA IELTS</a
+        >
+        <div class="hidden sm:block leading-tight truncate">
+          <div class="text-xs font-bold text-slate-900 truncate">
+            Academic Writing Simulator
+          </div>
+          <div class="text-[10px] text-slate-500">GNA Practice Platform</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Prompt Selector -->
+        <select
+          id="promptSelect"
+          onchange="loadPrompt()"
+          class="text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 max-w-[170px] sm:max-w-[240px] focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="set1">GNA Practice Set 1</option>
+          <option value="set2">GNA Practice Set 2</option>
+        </select>
+
+        <!-- 60-Minute Timer -->
+        <button
+          id="timerBtn"
+          type="button"
+          onclick="toggleTimer()"
+          title="Start or pause 60-minute timer"
+          class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-mono font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition"
+        >
+          <i class="far fa-clock text-blue-400"></i>
+          <span id="timerDisplay">60:00</span>
+        </button>
+
+        <!-- Self-Score Rubric Button -->
+        <button
+          type="button"
+          onclick="openRubricModal()"
+          class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm transition"
+        >
+          <i class="fas fa-clipboard-check"></i>
+          <span class="hidden sm:inline">Self-Score</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================================
+         2. TASK SWITCHER BAR (Task 1 / Task 2)
+         ======================================================== -->
+    <div
+      class="h-[44px] bg-white border-b border-slate-200 px-4 flex items-center justify-between gap-2 z-20"
+    >
+      <div class="flex items-center gap-1">
+        <button
+          id="tabTask1"
+          type="button"
+          onclick="switchTask(1)"
+          class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-blue-700 text-white transition"
+        >
+          Task 1 • Report (20 min)
+        </button>
+        <button
+          id="tabTask2"
+          type="button"
+          onclick="switchTask(2)"
+          class="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition"
+        >
+          Task 2 • Essay (40 min)
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <button
+          type="button"
+          onclick="copyEssay()"
+          class="px-2.5 py-1 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold transition flex items-center gap-1"
+          title="Copy current essay"
+        >
+          <i class="far fa-copy"></i>
+          <span class="hidden sm:inline">Copy</span>
+        </button>
+        <button
+          type="button"
+          onclick="downloadEssays()"
+          class="px-2.5 py-1 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold transition flex items-center gap-1"
+          title="Download both tasks as .txt"
+        >
+          <i class="fas fa-download"></i>
+          <span class="hidden sm:inline">Export</span>
+        </button>
+        <button
+          type="button"
+          onclick="clearCurrentTask()"
+          class="px-2.5 py-1 rounded-md border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-semibold transition"
+          title="Clear current essay"
+        >
+          <i class="fas fa-trash-alt"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         3. SPLIT-SCREEN WORKSPACE (Prompt Left | Editor Right)
+         ======================================================== -->
+    <main class="split-workspace">
+      <!-- LEFT PANE: Writing Prompt -->
+      <section
+        class="bg-white border-r border-slate-300 flex flex-col overflow-hidden"
+      >
+        <div
+          class="h-8 bg-slate-800 text-slate-200 px-4 flex items-center justify-between text-[11px] font-semibold shrink-0"
+        >
+          <span id="promptHeaderLabel"
+            ><i class="fas fa-file-alt text-amber-400 mr-1.5"></i>Task 1
+            Prompt</span
+          >
+          <span id="promptTargetLabel" class="text-slate-400"
+            >Minimum 150 words</span
+          >
+        </div>
+        <div
+          id="promptBody"
+          class="flex-1 overflow-y-auto custom-scroll p-6 text-slate-800 text-sm leading-relaxed space-y-4"
+        ></div>
+      </section>
+
+      <!-- RIGHT PANE: Essay Editor -->
+      <section class="bg-slate-50 flex flex-col overflow-hidden">
+        <div
+          class="h-8 bg-slate-800 text-slate-200 px-4 flex items-center justify-between text-[11px] font-semibold shrink-0"
+        >
+          <span
+            ><i class="fas fa-pen-nib text-emerald-400 mr-1.5"></i>Your Response
+            (Autosaved)</span
+          >
+          <span
+            id="wordCountBadge"
+            class="bg-slate-700 text-slate-200 px-2 py-0.5 rounded-full font-mono text-[10px]"
+          >
+            Words: 0 / 150
+          </span>
+        </div>
+        <div class="flex-1 p-4 sm:p-5 flex flex-col overflow-hidden">
+          <textarea
+            id="essayEditor"
+            oninput="handleEssayInput()"
+            spellcheck="false"
+            placeholder="Begin typing your response here..."
+            class="flex-1 w-full bg-white border border-slate-300 rounded-xl p-5 text-[15px] leading-relaxed text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none shadow-sm custom-scroll"
+          ></textarea>
+        </div>
+      </section>
+    </main>
+
+    <!-- ========================================================
+         4. SELF-ASSESSMENT RUBRIC MODAL
+         ======================================================== -->
+    <div
+      id="rubricModal"
+      class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden"
+      >
+        <div
+          class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between"
+        >
+          <div>
+            <div
+              class="text-[10px] font-bold uppercase tracking-wider text-blue-400"
+            >
+              Official IELTS Criteria
+            </div>
+            <h3 class="text-base font-extrabold">Writing Self-Assessment</h3>
+          </div>
+          <button
+            type="button"
+            onclick="closeRubricModal()"
+            class="text-slate-400 hover:text-white"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="p-5 space-y-4">
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span>Task Achievement / Response</span
+              ><span id="val-ta" class="text-blue-700">6.5</span>
+            </div>
+            <input
+              id="rub-ta"
+              type="range"
+              min="4"
+              max="9"
+              step="0.5"
+              value="6.5"
+              oninput="calcWritingBand()"
+              class="w-full accent-blue-600"
+            />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span>Coherence &amp; Cohesion</span
+              ><span id="val-cc" class="text-blue-700">6.5</span>
+            </div>
+            <input
+              id="rub-cc"
+              type="range"
+              min="4"
+              max="9"
+              step="0.5"
+              value="6.5"
+              oninput="calcWritingBand()"
+              class="w-full accent-blue-600"
+            />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span>Lexical Resource (Vocabulary)</span
+              ><span id="val-lr" class="text-blue-700">6.5</span>
+            </div>
+            <input
+              id="rub-lr"
+              type="range"
+              min="4"
+              max="9"
+              step="0.5"
+              value="6.5"
+              oninput="calcWritingBand()"
+              class="w-full accent-blue-600"
+            />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span>Grammatical Range &amp; Accuracy</span
+              ><span id="val-gra" class="text-blue-700">6.5</span>
+            </div>
+            <input
+              id="rub-gra"
+              type="range"
+              min="4"
+              max="9"
+              step="0.5"
+              value="6.5"
+              oninput="calcWritingBand()"
+              class="w-full accent-blue-600"
+            />
+          </div>
+          <div
+            class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-center"
+          >
+            <div class="text-[11px] font-bold uppercase text-blue-700">
+              Estimated Writing Band
+            </div>
+            <div
+              id="overallWritingBand"
+              class="text-3xl font-extrabold text-blue-900 mt-0.5"
+            >
+              6.5
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="saveWritingScore()"
+            class="w-full bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold py-2.5 rounded-lg transition"
+          >
+            Save Score to Dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div
+      id="toast"
+      class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"
+    ></div>
+
+    <script>
+      const PROMPTS = {
+        set1: {
+          task1: {
+            heading: "Academic Writing Task 1",
+            text: "The chart below shows the percentage of households in three European countries using renewable electricity between 2010 and 2025.",
+            instruction:
+              "Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.",
+            svg: `<svg viewBox="0 0 460 190" class="w-full h-auto bg-slate-50 border border-slate-200 rounded-xl p-2">
+                        <text x="230" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Renewable Electricity Adoption (%)</text>
+                        <line x1="50" y1="150" x2="430" y2="150" stroke="#94a3b8" stroke-width="1.5"/>
+                        <line x1="50" y1="35" x2="50" y2="150" stroke="#94a3b8" stroke-width="1.5"/>
+                        <!-- 2010 -->
+                        <rect x="85" y="110" width="20" height="40" fill="#2563eb"/><rect x="108" y="122" width="20" height="28" fill="#10b981"/><rect x="131" y="130" width="20" height="20" fill="#f59e0b"/>
+                        <text x="118" y="166" text-anchor="middle" font-size="10" fill="#475569">2010</text>
+                        <!-- 2015 -->
+                        <rect x="185" y="92" width="20" height="58" fill="#2563eb"/><rect x="208" y="106" width="20" height="44" fill="#10b981"/><rect x="231" y="116" width="20" height="34" fill="#f59e0b"/>
+                        <text x="218" y="166" text-anchor="middle" font-size="10" fill="#475569">2015</text>
+                        <!-- 2020 -->
+                        <rect x="285" y="70" width="20" height="80" fill="#2563eb"/><rect x="308" y="88" width="20" height="62" fill="#10b981"/><rect x="331" y="98" width="20" height="52" fill="#f59e0b"/>
+                        <text x="318" y="166" text-anchor="middle" font-size="10" fill="#475569">2020</text>
+                        <!-- 2025 -->
+                        <rect x="370" y="50" width="20" height="100" fill="#2563eb"/><rect x="393" y="68" width="20" height="82" fill="#10b981"/><rect x="416" y="80" width="20" height="70" fill="#f59e0b"/>
+                        <text x="403" y="166" text-anchor="middle" font-size="10" fill="#475569">2025</text>
+                        <!-- Legend -->
+                        <rect x="120" y="176" width="10" height="10" fill="#2563eb"/><text x="134" y="185" font-size="9" fill="#334155">Country A</text>
+                        <rect x="200" y="176" width="10" height="10" fill="#10b981"/><text x="214" y="185" font-size="9" fill="#334155">Country B</text>
+                        <rect x="280" y="176" width="10" height="10" fill="#f59e0b"/><text x="294" y="185" font-size="9" fill="#334155">Country C</text>
+                    </svg>`,
+          },
+          task2: {
+            heading: "Academic Writing Task 2",
+            text: "Some people believe that governments should invest more money in public transport than in building new roads for private cars.",
+            instruction:
+              "To what extent do you agree or disagree? Give reasons for your answer and include any relevant examples from your own knowledge or experience. Write at least 250 words.",
+          },
+        },
+        set2: {
+          task1: {
+            heading: "Academic Writing Task 1",
+            text: "The table below illustrates the average weekly hours spent on study, paid work, and leisure by university students in four cities in 2024.",
+            instruction:
+              "Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.",
+            svg: `<div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-slate-100 text-slate-700 font-bold">
+                                <tr><th class="p-2.5">City</th><th class="p-2.5">Study (hrs)</th><th class="p-2.5">Paid Work (hrs)</th><th class="p-2.5">Leisure (hrs)</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 bg-white">
+                                <tr><td class="p-2.5 font-semibold">London</td><td class="p-2.5">32</td><td class="p-2.5">14</td><td class="p-2.5">18</td></tr>
+                                <tr><td class="p-2.5 font-semibold">Toronto</td><td class="p-2.5">30</td><td class="p-2.5">16</td><td class="p-2.5">20</td></tr>
+                                <tr><td class="p-2.5 font-semibold">Sydney</td><td class="p-2.5">28</td><td class="p-2.5">18</td><td class="p-2.5">22</td></tr>
+                                <tr><td class="p-2.5 font-semibold">Warsaw</td><td class="p-2.5">34</td><td class="p-2.5">10</td><td class="p-2.5">19</td></tr>
+                            </tbody>
+                        </table>
+                    </div>`,
+          },
+          task2: {
+            heading: "Academic Writing Task 2",
+            text: "Remote work has become increasingly common since the growth of digital technology. Many employees prefer working from home, while some employers insist on office attendance.",
+            instruction:
+              "Discuss both these views and give your own opinion. Write at least 250 words.",
+          },
+        },
+      };
+
+      let currentSet = "set1";
+      let currentTask = 1;
+      let timerSeconds = 3600;
+      let timerInterval = null;
+      let timerRunning = false;
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.remove("hidden");
+        clearTimeout(window._wToast);
+        window._wToast = setTimeout(() => t.classList.add("hidden"), 2500);
+      }
+
+      function storageKey() {
+        return `ielts_writing_${currentSet}_t${currentTask}`;
+      }
+
+      function countWords(str) {
+        const trimmed = str.trim();
+        return trimmed ? trimmed.split(/\s+/).length : 0;
+      }
+
+      function updateWordCount() {
+        const target = currentTask === 1 ? 150 : 250;
+        const words = countWords(document.getElementById("essayEditor").value);
+        const badge = document.getElementById("wordCountBadge");
+        badge.textContent = `Words: ${words} / ${target}`;
+        if (words >= target) {
+          badge.className =
+            "bg-emerald-600 text-white px-2 py-0.5 rounded-full font-mono text-[10px]";
+        } else {
+          badge.className =
+            "bg-slate-700 text-slate-200 px-2 py-0.5 rounded-full font-mono text-[10px]";
+        }
+      }
+
+      function handleEssayInput() {
+        try {
+          localStorage.setItem(
+            storageKey(),
+            document.getElementById("essayEditor").value,
+          );
+        } catch (e) {}
+        updateWordCount();
+      }
+
+      function loadPrompt() {
+        currentSet = document.getElementById("promptSelect").value;
+        renderTask();
+      }
+
+      function switchTask(num) {
+        currentTask = num;
+        document.getElementById("tabTask1").className =
+          num === 1
+            ? "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-blue-700 text-white transition"
+            : "px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition";
+        document.getElementById("tabTask2").className =
+          num === 2
+            ? "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-blue-700 text-white transition"
+            : "px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition";
+        renderTask();
+      }
+
+      function renderTask() {
+        const data = PROMPTS[currentSet][`task${currentTask}`];
+        const target = currentTask === 1 ? 150 : 250;
+
+        document.getElementById("promptHeaderLabel").innerHTML =
+          `<i class="fas fa-file-alt text-amber-400 mr-1.5"></i>Task ${currentTask} Prompt`;
+        document.getElementById("promptTargetLabel").textContent =
+          `Minimum ${target} words`;
+        document.getElementById("promptBody").innerHTML = `
+                <h2 class="text-base font-extrabold text-slate-900">${data.heading}</h2>
+                <p class="font-medium text-slate-800 bg-blue-50 border-l-4 border-blue-600 p-3.5 rounded-r-lg">${data.text}</p>
+                ${data.svg || ""}
+                <p class="text-xs italic text-slate-600">${data.instruction}</p>
+            `;
+
+        try {
+          document.getElementById("essayEditor").value =
+            localStorage.getItem(storageKey()) || "";
+        } catch (e) {
+          document.getElementById("essayEditor").value = "";
+        }
+        updateWordCount();
+      }
+
+      function copyEssay() {
+        const el = document.getElementById("essayEditor");
+        el.select();
+        document.execCommand("copy");
+        showToast(`Task ${currentTask} copied to clipboard.`);
+      }
+
+      function downloadEssays() {
+        const t1 = localStorage.getItem(`ielts_writing_${currentSet}_t1`) || "";
+        const t2 = localStorage.getItem(`ielts_writing_${currentSet}_t2`) || "";
+        const content = `GNA IELTS WRITING (${currentSet.toUpperCase()})\n\n--- TASK 1 (${countWords(t1)} words) ---\n${t1}\n\n--- TASK 2 (${countWords(t2)} words) ---\n${t2}\n`;
+        const blob = new Blob([content], { type: "text/plain" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `gna-ielts-writing-${currentSet}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Exported both tasks as .txt");
+      }
+
+      function clearCurrentTask() {
+        document.getElementById("essayEditor").value = "";
+        try {
+          localStorage.removeItem(storageKey());
+        } catch (e) {}
+        updateWordCount();
+        showToast(`Task ${currentTask} cleared.`);
+      }
+
+      function updateTimerUI() {
+        const m = String(Math.floor(Math.max(0, timerSeconds) / 60)).padStart(
+          2,
+          "0",
+        );
+        const s = String(Math.max(0, timerSeconds) % 60).padStart(2, "0");
+        document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+      }
+
+      function toggleTimer() {
+        if (timerRunning) {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          showToast("Timer paused.");
+        } else {
+          timerRunning = true;
+          timerInterval = setInterval(() => {
+            if (timerSeconds > 0) {
+              timerSeconds--;
+              updateTimerUI();
+            } else {
+              clearInterval(timerInterval);
+              timerRunning = false;
+              showToast("Time is up! Export or self-score your writing.");
+            }
+          }, 1000);
+          showToast("60-minute timer started.");
+        }
+      }
+
+      function openRubricModal() {
+        document.getElementById("rubricModal").classList.remove("hidden");
+        calcWritingBand();
+      }
+      function closeRubricModal() {
+        document.getElementById("rubricModal").classList.add("hidden");
+      }
+      function calcWritingBand() {
+        const ta = Number(document.getElementById("rub-ta").value);
+        const cc = Number(document.getElementById("rub-cc").value);
+        const lr = Number(document.getElementById("rub-lr").value);
+        const gra = Number(document.getElementById("rub-gra").value);
+        document.getElementById("val-ta").textContent = ta.toFixed(1);
+        document.getElementById("val-cc").textContent = cc.toFixed(1);
+        document.getElementById("val-lr").textContent = lr.toFixed(1);
+        document.getElementById("val-gra").textContent = gra.toFixed(1);
+        const avg = (ta + cc + lr + gra) / 4;
+        document.getElementById("overallWritingBand").textContent = (
+          Math.round(avg * 2) / 2
+        ).toFixed(1);
+      }
+
+      function saveWritingScore() {
+        const band = document.getElementById("overallWritingBand").textContent;
+        const words = countWords(document.getElementById("essayEditor").value);
+        try {
+          const history = JSON.parse(
+            localStorage.getItem("gna_score_history") || "[]",
+          );
+          history.unshift({
+            skill: "Writing",
+            title: `${currentSet.toUpperCase()} • Task ${currentTask}`,
+            band,
+            raw: `${words} words`,
+            date: new Date().toLocaleDateString(),
+          });
+          localStorage.setItem(
+            "gna_score_history",
+            JSON.stringify(history.slice(0, 50)),
+          );
+        } catch (e) {}
+        showToast(`Saved Band ${band} to Dashboard!`);
+        closeRubricModal();
+      }
+
+      window.addEventListener("load", () => {
+        renderTask();
+        updateTimerUI();
+      });
+    </script>
+  </body>
+</html>

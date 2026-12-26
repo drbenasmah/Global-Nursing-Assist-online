@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GNA IELTS • Prep Hub Dashboard</title>
+    <!-- Font Awesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <!-- Inter Font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      * {
+        font-family: "Inter", sans-serif;
+        box-sizing: border-box;
+      }
+      body {
+        background-color: #fbfcfe;
+        color: #0f172a;
+        margin: 0;
+      }
+      .custom-scroll::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      .custom-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex bg-[#fbfcfe]">
+    <!-- Mobile Sidebar Backdrop -->
+    <div
+      id="sidebarBackdrop"
+      onclick="toggleSidebar()"
+      class="hidden fixed inset-0 bg-slate-900/40 z-30 lg:hidden"
+    ></div>
+
+    <!-- ========================================================
+         LEFT SIDEBAR
+         ======================================================== -->
+    <aside
+      id="sidebar"
+      class="fixed lg:sticky top-0 left-0 z-40 h-screen w-[240px] bg-white border-r border-slate-200/80 flex flex-col justify-between p-4 -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0"
+    >
+      <div>
+        <!-- Logo -->
+        <div class="flex items-center justify-between px-2 pt-1 pb-6">
+          <a
+            href="dashboard-ielts.html"
+            class="flex items-center gap-2 no-underline"
+          >
+            <span class="text-[#dc2626] font-extrabold text-xl tracking-tight"
+              >GNA IELTS</span
+            >
+            <span class="text-slate-900 font-bold text-sm">Prep Hub</span>
+          </a>
+          <button
+            type="button"
+            onclick="toggleSidebar()"
+            class="lg:hidden text-slate-400 hover:text-slate-700 p-1"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="space-y-1 text-sm font-medium">
+          <a
+            href="dashboard-ielts.html"
+            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-rose-50 text-[#dc2626] font-semibold transition"
+          >
+            <i class="fas fa-home w-5 text-center"></i>
+            <span>Home</span>
+          </a>
+          <a
+            href="reading_simulator_index.html"
+            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition"
+          >
+            <i class="fas fa-clipboard-list w-5 text-center text-slate-400"></i>
+            <span>Simulations</span>
+          </a>
+          <a
+            href="video-hub.html"
+            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition"
+          >
+            <i class="fas fa-circle-play w-5 text-center text-slate-400"></i>
+            <span>Video Hub</span>
+          </a>
+          <a
+            href="#continue-learning"
+            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition"
+          >
+            <i class="far fa-calendar-check w-5 text-center text-slate-400"></i>
+            <span>Study Plan</span>
+          </a>
+          <a
+            href="#progress-section"
+            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition"
+          >
+            <i class="fas fa-chart-line w-5 text-center text-slate-400"></i>
+            <span>My Progress</span>
+          </a>
+          <a
+            href="#"
+            onclick="
+              openTargetModal();
+              return false;
+            "
+            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition"
+          >
+            <i class="far fa-user w-5 text-center text-slate-400"></i>
+            <span>Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Go Premium Card -->
+      <div
+        class="bg-rose-50/90 border border-rose-100 rounded-2xl p-4 space-y-2.5"
+      >
+        <div
+          class="flex items-center gap-2 text-xs font-extrabold text-[#dc2626]"
+        >
+          <i class="fas fa-crown"></i>
+          <span>Go Premium</span>
+        </div>
+        <p class="text-[11px] text-slate-600 leading-relaxed">
+          Unlock full-length tests, detailed analytics, and AI feedback.
+        </p>
+        <button
+          type="button"
+          onclick="showToast('Premium plans coming soon!')"
+          class="w-full bg-[#dc2626] hover:bg-red-700 text-white text-xs font-bold py-2 rounded-xl transition shadow-sm"
+        >
+          Upgrade Now
+        </button>
+      </div>
+    </aside>
+
+    <!-- ========================================================
+         MAIN CONTENT AREA
+         ======================================================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Utility Bar -->
+      <header
+        class="h-[64px] px-4 sm:px-8 flex items-center justify-between gap-4 border-b border-transparent lg:border-none bg-white/80 lg:bg-transparent backdrop-blur-sm sticky top-0 z-20"
+      >
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            onclick="toggleSidebar()"
+            class="lg:hidden text-slate-700 p-2 rounded-lg hover:bg-slate-100"
+          >
+            <i class="fas fa-bars text-lg"></i>
+          </button>
+          <span class="lg:hidden font-extrabold text-[#dc2626] text-base"
+            >GNA IELTS</span
+          >
+        </div>
+
+        <div class="flex items-center gap-3 ml-auto">
+          <button
+            type="button"
+            onclick="showToast('You are all caught up!')"
+            class="relative w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-600 transition"
+            title="Notifications"
+          >
+            <i class="far fa-bell text-lg"></i>
+            <span
+              class="w-2 h-2 rounded-full bg-[#dc2626] absolute top-2 right-2"
+            ></span>
+          </button>
+          <button
+            type="button"
+            onclick="openTargetModal()"
+            class="w-9 h-9 rounded-full bg-[#1e293b] text-white font-bold text-xs flex items-center justify-center shadow-sm hover:opacity-90 transition"
+            title="Edit Profile & Target Band"
+          >
+            <span id="avatarInitial">K</span>
+          </button>
+        </div>
+      </header>
+
+      <main
+        class="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-8 pb-10 space-y-8"
+      >
+        <!-- GREETING + TARGET BAND + STUDY STREAK -->
+        <section
+          class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pt-2"
+        >
+          <div>
+            <h1
+              id="greetingHeading"
+              class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight"
+            >
+              Good morning, Kofi! 👋
+            </h1>
+            <p class="text-sm text-slate-500 mt-1">
+              Keep going! You're on track to reach your target band.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap sm:flex-nowrap items-stretch gap-3">
+            <!-- Target Band Card -->
+            <div
+              class="bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center gap-3.5 shadow-sm min-w-[175px]"
+            >
+              <div
+                class="w-10 h-10 rounded-full bg-rose-50 text-[#dc2626] flex items-center justify-center text-lg shrink-0"
+              >
+                <i class="fas fa-bullseye"></i>
+              </div>
+              <div class="flex-1">
+                <div class="text-[11px] font-semibold text-slate-500">
+                  Target Band
+                </div>
+                <div class="flex items-baseline justify-between gap-3">
+                  <span
+                    id="targetBandValue"
+                    class="text-xl font-extrabold text-slate-900"
+                    >7.5</span
+                  >
+                  <button
+                    type="button"
+                    onclick="openTargetModal()"
+                    class="text-[11px] font-bold text-[#dc2626] hover:underline"
+                  >
+                    Edit
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Study Streak Card -->
+            <div
+              class="bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center gap-3.5 shadow-sm min-w-[165px]"
+            >
+              <div
+                class="w-10 h-10 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center text-lg shrink-0"
+              >
+                <i class="fas fa-fire"></i>
+              </div>
+              <div>
+                <div class="text-[11px] font-semibold text-slate-500">
+                  Study Streak
+                </div>
+                <div class="flex items-baseline gap-1">
+                  <span
+                    id="streakValue"
+                    class="text-xl font-extrabold text-slate-900"
+                    >7</span
+                  >
+                  <span class="text-xs font-medium text-slate-500">days</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- YOUR PROGRESS (4 Skill Cards) -->
+        <section id="progress-section">
+          <h2 class="text-base font-extrabold text-slate-900 mb-4">
+            Your Progress
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- Listening -->
+            <div
+              class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4"
+            >
+              <div class="flex items-center gap-4">
+                <div
+                  class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0"
+                >
+                  <i class="fas fa-headphones"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-semibold text-slate-700">
+                    Listening
+                  </div>
+                  <div
+                    class="text-2xl font-extrabold text-emerald-600 leading-tight"
+                  >
+                    6.5
+                  </div>
+                  <div class="text-[11px] font-medium text-slate-500">Good</div>
+                </div>
+              </div>
+              <div>
+                <div
+                  class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-3"
+                >
+                  <div
+                    class="h-full bg-emerald-600 rounded-full"
+                    style="width: 68%"
+                  ></div>
+                </div>
+                <a
+                  href="listening_simulator_index.html"
+                  class="flex items-center justify-between text-xs font-bold text-emerald-700 hover:text-emerald-800"
+                >
+                  <span>View details</span>
+                  <i class="fas fa-chevron-right text-[10px]"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- Reading -->
+            <div
+              class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4"
+            >
+              <div class="flex items-center gap-4">
+                <div
+                  class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-lg shrink-0"
+                >
+                  <i class="fas fa-book-open"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-semibold text-slate-700">
+                    Reading
+                  </div>
+                  <div
+                    class="text-2xl font-extrabold text-blue-600 leading-tight"
+                  >
+                    7.0
+                  </div>
+                  <div class="text-[11px] font-medium text-slate-500">Good</div>
+                </div>
+              </div>
+              <div>
+                <div
+                  class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-3"
+                >
+                  <div
+                    class="h-full bg-blue-600 rounded-full"
+                    style="width: 75%"
+                  ></div>
+                </div>
+                <a
+                  href="reading_simulator_index.html"
+                  class="flex items-center justify-between text-xs font-bold text-blue-700 hover:text-blue-800"
+                >
+                  <span>View details</span>
+                  <i class="fas fa-chevron-right text-[10px]"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- Writing -->
+            <div
+              class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4"
+            >
+              <div class="flex items-center gap-4">
+                <div
+                  class="w-12 h-12 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center text-lg shrink-0"
+                >
+                  <i class="fas fa-pen"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-semibold text-slate-700">
+                    Writing
+                  </div>
+                  <div
+                    class="text-2xl font-extrabold text-amber-500 leading-tight"
+                  >
+                    6.0
+                  </div>
+                  <div class="text-[11px] font-medium text-slate-500">
+                    Keep Practicing
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div
+                  class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-3"
+                >
+                  <div
+                    class="h-full bg-amber-500 rounded-full"
+                    style="width: 58%"
+                  ></div>
+                </div>
+                <a
+                  href="ielts_platform.html"
+                  class="flex items-center justify-between text-xs font-bold text-amber-600 hover:text-amber-700"
+                >
+                  <span>View details</span>
+                  <i class="fas fa-chevron-right text-[10px]"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- Speaking -->
+            <div
+              class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4"
+            >
+              <div class="flex items-center gap-4">
+                <div
+                  class="w-12 h-12 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center text-lg shrink-0"
+                >
+                  <i class="fas fa-microphone"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-semibold text-slate-700">
+                    Speaking
+                  </div>
+                  <div
+                    class="text-2xl font-extrabold text-purple-600 leading-tight"
+                  >
+                    6.5
+                  </div>
+                  <div class="text-[11px] font-medium text-slate-500">Good</div>
+                </div>
+              </div>
+              <div>
+                <div
+                  class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-3"
+                >
+                  <div
+                    class="h-full bg-purple-600 rounded-full"
+                    style="width: 68%"
+                  ></div>
+                </div>
+                <a
+                  href="speaking_simulator_index.html"
+                  class="flex items-center justify-between text-xs font-bold text-purple-700 hover:text-purple-800"
+                >
+                  <span>View details</span>
+                  <i class="fas fa-chevron-right text-[10px]"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FEATURE BANNER CARDS (Simulations & Video Hub) -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Simulations Banner -->
+          <div
+            class="bg-rose-50/70 border border-rose-100 rounded-2xl p-6 flex items-center justify-between gap-4 relative overflow-hidden"
+          >
+            <div class="flex items-center gap-5">
+              <div
+                class="hidden sm:flex w-20 h-20 rounded-2xl bg-white/90 border border-rose-100 shadow-sm items-center justify-center text-3xl text-[#dc2626] shrink-0"
+              >
+                <i class="fas fa-clipboard-check"></i>
+              </div>
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900">
+                  Simulations
+                </h3>
+                <p
+                  class="text-xs text-slate-600 mt-1 max-w-[230px] leading-relaxed"
+                >
+                  Practice with official-style tests and track your Band scores.
+                </p>
+                <a
+                  href="reading_simulator_index.html"
+                  class="inline-block mt-3.5 bg-[#dc2626] hover:bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow-sm transition"
+                >
+                  Start a Test
+                </a>
+              </div>
+            </div>
+            <a
+              href="reading_simulator_index.html"
+              class="w-10 h-10 rounded-full bg-white border border-rose-200 text-[#dc2626] hover:bg-rose-100 flex items-center justify-center shrink-0 transition"
+              title="Open Simulators"
+            >
+              <i class="fas fa-arrow-right text-sm"></i>
+            </a>
+          </div>
+
+          <!-- Video Hub Banner -->
+          <div
+            class="bg-violet-50/70 border border-violet-100 rounded-2xl p-6 flex items-center justify-between gap-4 relative overflow-hidden"
+          >
+            <div class="flex items-center gap-5">
+              <div
+                class="hidden sm:flex w-20 h-20 rounded-2xl bg-white/90 border border-violet-100 shadow-sm items-center justify-center text-3xl text-violet-600 shrink-0"
+              >
+                <i class="fas fa-circle-play"></i>
+              </div>
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900">Video Hub</h3>
+                <p
+                  class="text-xs text-slate-600 mt-1 max-w-[230px] leading-relaxed"
+                >
+                  Learn from expert walkthroughs and improve your exam skills.
+                </p>
+                <a
+                  href="video-hub.html"
+                  class="inline-block mt-3.5 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow-sm transition"
+                >
+                  Explore Videos
+                </a>
+              </div>
+            </div>
+            <a
+              href="video-hub.html"
+              class="w-10 h-10 rounded-full bg-white border border-violet-200 text-violet-600 hover:bg-violet-100 flex items-center justify-center shrink-0 transition"
+              title="Open Video Hub"
+            >
+              <i class="fas fa-arrow-right text-sm"></i>
+            </a>
+          </div>
+        </section>
+
+        <!-- CONTINUE LEARNING ROW -->
+        <section id="continue-learning">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-extrabold text-slate-900">
+              Continue Learning
+            </h2>
+            <a
+              href="reading_simulator_index.html"
+              class="text-xs font-bold text-[#dc2626] hover:underline"
+              >View all</a
+            >
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- Reading Resume Card -->
+            <div
+              class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-4"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span
+                    class="inline-block text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md mb-1.5"
+                    >Reading</span
+                  >
+                  <h3
+                    id="resumeReadingTitle"
+                    class="text-sm font-extrabold text-slate-900 leading-snug"
+                  >
+                    GNA Book2 - Test 1
+                  </h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">
+                    <i class="far fa-file-alt mr-1"></i> Passages 1–3 • Q1–Q40
+                  </p>
+                </div>
+                <div
+                  class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"
+                >
+                  <i class="fas fa-file-alt text-sm"></i>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div
+                  class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"
+                >
+                  <div
+                    id="resumeReadingBar"
+                    class="h-full bg-[#dc2626] rounded-full"
+                    style="width: 30%"
+                  ></div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span
+                    id="resumeReadingProgress"
+                    class="text-[11px] font-medium text-slate-500"
+                    >0/40 answered</span
+                  >
+                  <a
+                    href="reading_simulator_index.html"
+                    class="bg-rose-50 hover:bg-rose-100 text-[#dc2626] text-[11px] font-bold px-3 py-1 rounded-lg transition"
+                    >Continue</a
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Listening Resume Card -->
+            <div
+              class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-4"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span
+                    class="inline-block text-[10px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md mb-1.5"
+                    >Listening</span
+                  >
+                  <h3
+                    class="text-sm font-extrabold text-slate-900 leading-snug"
+                  >
+                    GNA Book2 - Test 1
+                  </h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">
+                    <i class="fas fa-headphones mr-1"></i> Audio • Parts 1–4
+                  </p>
+                </div>
+                <div
+                  class="w-9 h-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"
+                >
+                  <i class="fas fa-headphones text-sm"></i>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div
+                  class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"
+                >
+                  <div
+                    class="h-full bg-[#dc2626] rounded-full"
+                    style="width: 45%"
+                  ></div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-medium text-slate-500"
+                    >18:25 / 30:00</span
+                  >
+                  <a
+                    href="listening_simulator_index.html"
+                    class="bg-rose-50 hover:bg-rose-100 text-[#dc2626] text-[11px] font-bold px-3 py-1 rounded-lg transition"
+                    >Continue</a
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Writing Resume Card -->
+            <div
+              class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-4"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span
+                    class="inline-block text-[10px] font-bold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-md mb-1.5"
+                    >Writing</span
+                  >
+                  <h3
+                    class="text-sm font-extrabold text-slate-900 leading-snug"
+                  >
+                    Task 2 Practice Essay
+                  </h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">
+                    <i class="fas fa-pen mr-1"></i> In progress
+                  </p>
+                </div>
+                <div
+                  class="w-9 h-9 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center shrink-0"
+                >
+                  <i class="fas fa-pen text-sm"></i>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div
+                  class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"
+                >
+                  <div
+                    class="h-full bg-amber-500 rounded-full"
+                    style="width: 64%"
+                  ></div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-medium text-slate-500"
+                    >320 / 500 words</span
+                  >
+                  <a
+                    href="ielts_platform.html"
+                    class="bg-rose-50 hover:bg-rose-100 text-[#dc2626] text-[11px] font-bold px-3 py-1 rounded-lg transition"
+                    >Continue</a
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Speaking Start Card -->
+            <div
+              class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-4"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span
+                    class="inline-block text-[10px] font-bold bg-purple-50 text-purple-700 px-2 py-0.5 rounded-md mb-1.5"
+                    >Speaking</span
+                  >
+                  <h3
+                    class="text-sm font-extrabold text-slate-900 leading-snug"
+                  >
+                    Part 2 Cue Card
+                  </h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">
+                    <i class="fas fa-microphone mr-1"></i> Topic: Public
+                    Transport
+                  </p>
+                </div>
+                <div
+                  class="w-9 h-9 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center shrink-0"
+                >
+                  <i class="fas fa-microphone text-sm"></i>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div
+                  class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"
+                >
+                  <div
+                    class="h-full bg-purple-600 rounded-full"
+                    style="width: 0%"
+                  ></div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-medium text-slate-500"
+                    >Not started</span
+                  >
+                  <a
+                    href="speaking_simulator_index.html"
+                    class="bg-purple-50 hover:bg-purple-100 text-purple-700 text-[11px] font-bold px-3.5 py-1 rounded-lg transition"
+                    >Start</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MOTIVATION QUOTE BAR -->
+        <div
+          class="bg-slate-100/80 border border-slate-200/70 rounded-xl px-5 py-3 text-center text-xs sm:text-sm font-medium text-slate-700 flex items-center justify-center gap-2"
+        >
+          <i class="fas fa-quote-left text-[#dc2626] opacity-75"></i>
+          <span
+            >Small daily efforts lead to big results. Stay consistent and
+            believe in your progress.</span
+          >
+        </div>
+      </main>
+    </div>
+
+    <!-- EDIT PROFILE / TARGET BAND MODAL -->
+    <div
+      id="targetModal"
+      class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm p-5 space-y-4"
+      >
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-slate-900">
+            Your Study Profile
+          </h3>
+          <button
+            type="button"
+            onclick="closeTargetModal()"
+            class="text-slate-400 hover:text-slate-700"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="space-y-3 text-sm">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1"
+              >First Name</label
+            >
+            <input
+              id="profileNameInput"
+              type="text"
+              placeholder="e.g., Kofi"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1"
+              >Target Overall Band</label
+            >
+            <select
+              id="profileBandInput"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-500"
+            >
+              <option value="6.0">Band 6.0</option>
+              <option value="6.5">Band 6.5</option>
+              <option value="7.0">Band 7.0</option>
+              <option value="7.5" selected>Band 7.5</option>
+              <option value="8.0">Band 8.0</option>
+              <option value="8.5">Band 8.5</option>
+              <option value="9.0">Band 9.0</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onclick="closeTargetModal()"
+            class="text-xs font-semibold border border-slate-300 text-slate-700 px-4 py-2 rounded-lg hover:bg-slate-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onclick="saveProfile()"
+            class="text-xs font-bold bg-[#dc2626] hover:bg-red-700 text-white px-4 py-2 rounded-lg"
+          >
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div
+      id="toast"
+      class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"
+    ></div>
+
+    <script>
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.remove("hidden");
+        clearTimeout(window._t);
+        window._t = setTimeout(() => t.classList.add("hidden"), 2800);
+      }
+
+      function toggleSidebar() {
+        const sb = document.getElementById("sidebar");
+        const bd = document.getElementById("sidebarBackdrop");
+        sb.classList.toggle("-translate-x-full");
+        bd.classList.toggle("hidden");
+      }
+
+      function getTimeGreeting() {
+        const h = new Date().getHours();
+        if (h < 12) return "Good morning";
+        if (h < 18) return "Good afternoon";
+        return "Good evening";
+      }
+
+      function applyProfile(name, band) {
+        document.getElementById("greetingHeading").textContent =
+          `${getTimeGreeting()}, ${name}! 👋`;
+        document.getElementById("avatarInitial").textContent = (
+          name.trim().charAt(0) || "K"
+        ).toUpperCase();
+        document.getElementById("targetBandValue").textContent = band;
+      }
+
+      function openTargetModal() {
+        const savedName = localStorage.getItem("gna_student_name") || "Kofi";
+        const savedBand = localStorage.getItem("gna_target_band") || "7.5";
+        document.getElementById("profileNameInput").value = savedName;
+        document.getElementById("profileBandInput").value = savedBand;
+        document.getElementById("targetModal").classList.remove("hidden");
+      }
+
+      function closeTargetModal() {
+        document.getElementById("targetModal").classList.add("hidden");
+      }
+
+      function saveProfile() {
+        const name =
+          document.getElementById("profileNameInput").value.trim() || "Kofi";
+        const band = document.getElementById("profileBandInput").value;
+        try {
+          localStorage.setItem("gna_student_name", name);
+          localStorage.setItem("gna_target_band", band);
+        } catch (e) {}
+        applyProfile(name, band);
+        closeTargetModal();
+        showToast("Profile updated!");
+      }
+
+      window.addEventListener("load", () => {
+        try {
+          // Apply saved profile
+          const name = localStorage.getItem("gna_student_name") || "Kofi";
+          const band = localStorage.getItem("gna_target_band") || "7.5";
+          applyProfile(name, band);
+
+          // Sync Reading Continue Card with real simulator progress
+          const lastTest = localStorage.getItem("ielts_last_test");
+          if (lastTest) {
+            const pretty = lastTest.replace(
+              /^b(\d+)_t(\d+)$/i,
+              "GNA Book$1 - Test $2",
+            );
+            document.getElementById("resumeReadingTitle").textContent = pretty;
+
+            const raw = localStorage.getItem(`ielts_progress_${lastTest}`);
+            if (raw) {
+              const data = JSON.parse(raw);
+              const answered = data.answers
+                ? Object.keys(data.answers).length
+                : 0;
+              const pct = Math.min(100, Math.round((answered / 40) * 100));
+              document.getElementById("resumeReadingProgress").textContent =
+                `${answered}/40 answered`;
+              document.getElementById("resumeReadingBar").style.width =
+                `${pct}%`;
+            }
+          }
+        } catch (e) {}
+      });
+    </script>
+  </body>
+</html>

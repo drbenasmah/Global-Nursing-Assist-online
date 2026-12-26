@@ -1,0 +1,35 @@
+window.GNA_SPEAKING = window.GNA_SPEAKING || {};
+window.GNA_SPEAKING.book3 = window.GNA_SPEAKING.book3 || { tests: {} };
+window.GNA_SPEAKING.book3.tests.book3_stest1 = {
+  title: "GNA Book 3 – Speaking Test 1",
+  part1: {
+    topic: "Family",
+    questions: [
+      "Do you have a large family or a small family?",
+      "Can you tell me something about them?",
+      "How much time do you manage to spend with members of your family?",
+      "What sorts of things do you like to do together?",
+      "Did/Do you get on well with your family? [Why?]",
+    ],
+  },
+  part2: {
+    prompt: "Describe a teacher who has influenced you in your education.",
+    bullets: [
+      "where you met them",
+      "what subject they taught",
+      "what was special about them",
+      "and explain why this person influenced you so much.",
+    ],
+  },
+  part3: {
+    topic: "Developments in Education, National Systems & Teaching Styles",
+    questions: [
+      "How has education changed in your country in the last 10 years?",
+      "What changes do you foresee in the next 50 years?",
+      "How do the expectations of today’s school leavers compare with those of the previous generation?",
+      "What role do you think extracurricular activities play in education?",
+      "What method of learning works best for you?",
+      "How beneficial do you think it is to group students according to their level of ability?",
+    ],
+  },
+};

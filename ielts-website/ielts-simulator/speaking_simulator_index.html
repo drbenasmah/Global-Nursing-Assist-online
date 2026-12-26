@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IELTS Speaking Simulator</title>
+    <!-- Font Awesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <!-- Inter Font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      * {
+        font-family: "Inter", sans-serif;
+        box-sizing: border-box;
+      }
+      body {
+        background-color: #f8fafc;
+        color: #0f172a;
+        margin: 0;
+      }
+      .custom-scroll::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      .custom-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+      }
+      .rec-pulse {
+        animation: recPulse 1.2s ease-in-out infinite;
+      }
+      @keyframes recPulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55);
+        }
+        50% {
+          box-shadow: 0 0 0 12px rgba(239, 68, 68, 0);
+        }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <!-- ========================================================
+         1. LINK YOUR SPEAKING TEST DATA FILES (1 test = 1 file)
+         Example: gna_books/book3/book3_speaking_test1.js
+         ======================================================== -->
+    <script src="gna_books/book3/book3_speaking_test1.js" defer></script>
+
+    <!-- TOP HEADER -->
+    <header
+      class="h-[60px] bg-white border-b border-slate-300 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-30"
+    >
+      <div class="flex items-center gap-3 min-w-0">
+        <a
+          href="sim_homepage.html"
+          title="Back to Simulator Homepage"
+          class="bg-[#e11d48] hover:bg-[#be123c] text-white font-extrabold text-xs sm:text-sm px-2.5 py-1 rounded tracking-tight shrink-0 whitespace-nowrap transition"
+          >GNA IELTS</a
+        >
+        <div class="hidden sm:block leading-tight truncate">
+          <div class="text-xs font-bold text-slate-900 truncate">
+            Speaking Simulator
+          </div>
+          <div class="text-[10px] text-slate-500">GNA Practice Platform</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <select
+          id="testSelect"
+          onchange="loadTest()"
+          class="text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 max-w-[180px] sm:max-w-[260px] focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="demo_s1">Demo – GNA Book2 Speaking Test 1</option>
+        </select>
+        <button
+          type="button"
+          onclick="openRubricModal()"
+          class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm transition"
+        >
+          <i class="fas fa-clipboard-check"></i>
+          <span class="hidden sm:inline">Self-Score</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- PART TABS -->
+    <div
+      class="bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center gap-1 overflow-x-auto shrink-0"
+    >
+      <button
+        id="tab-1"
+        type="button"
+        onclick="switchPart(1)"
+        class="part-tab px-4 py-3 text-xs font-bold text-blue-700 border-b-2 border-blue-700 shrink-0"
+      >
+        Part 1 • Interview (4–5 min)
+      </button>
+      <button
+        id="tab-2"
+        type="button"
+        onclick="switchPart(2)"
+        class="part-tab px-4 py-3 text-xs font-semibold text-slate-500 hover:text-slate-900 border-b-2 border-transparent shrink-0"
+      >
+        Part 2 • Cue Card (3–4 min)
+      </button>
+      <button
+        id="tab-3"
+        type="button"
+        onclick="switchPart(3)"
+        class="part-tab px-4 py-3 text-xs font-semibold text-slate-500 hover:text-slate-900 border-b-2 border-transparent shrink-0"
+      >
+        Part 3 • Discussion (4–5 min)
+      </button>
+    </div>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 w-full max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
+      <!-- PART 1 PANEL -->
+      <section id="panel-1" class="space-y-4">
+        <div
+          class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span
+                class="text-[11px] font-bold uppercase tracking-wider text-blue-700"
+                >Part 1 • Introduction &amp; Interview</span
+              >
+              <h2
+                id="p1Topic"
+                class="text-xl font-extrabold text-slate-900 mt-0.5"
+              >
+                Topic
+              </h2>
+            </div>
+            <span
+              class="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full"
+              >Aim for 2–3 sentences per answer</span
+            >
+          </div>
+          <div id="p1Questions" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- PART 2 PANEL (Cue Card + Prep Timer + Scratchpad) -->
+      <section id="panel-2" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Cue Card -->
+          <div
+            class="bg-white border-2 border-blue-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between"
+          >
+            <div>
+              <span
+                class="text-[11px] font-bold uppercase tracking-wider text-blue-700"
+                >Part 2 • Individual Long Turn</span
+              >
+              <h2
+                id="p2Prompt"
+                class="text-lg font-extrabold text-slate-900 mt-2 mb-3"
+              ></h2>
+              <p class="text-xs font-semibold text-slate-500 mb-2">
+                You should say:
+              </p>
+              <ul
+                id="p2Bullets"
+                class="list-disc pl-5 space-y-1.5 text-sm text-slate-800"
+              ></ul>
+            </div>
+
+            <!-- Prep & Speak Timers -->
+            <div
+              class="mt-6 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3"
+            >
+              <div class="flex items-center gap-2">
+                <span
+                  id="p2TimerPhase"
+                  class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-800"
+                  >Prep</span
+                >
+                <span
+                  id="p2TimerDisplay"
+                  class="font-mono text-2xl font-extrabold text-slate-900"
+                  >01:00</span
+                >
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="startCueTimer('prep')"
+                  class="text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg transition"
+                >
+                  1m Prep
+                </button>
+                <button
+                  type="button"
+                  onclick="startCueTimer('speak')"
+                  class="text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white px-3 py-1.5 rounded-lg transition"
+                >
+                  2m Speak
+                </button>
+                <button
+                  type="button"
+                  onclick="resetCueTimer()"
+                  class="text-xs font-semibold border border-slate-300 text-slate-600 hover:bg-slate-50 px-2.5 py-1.5 rounded-lg transition"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scratchpad -->
+          <div
+            class="bg-amber-50 border border-amber-200 rounded-2xl p-5 shadow-sm flex flex-col"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <span
+                class="text-xs font-extrabold text-amber-900 uppercase tracking-wide flex items-center gap-1.5"
+              >
+                <i class="fas fa-pen text-amber-600"></i> 1-Minute Notes
+                Scratchpad
+              </span>
+              <button
+                type="button"
+                onclick="document.getElementById('p2Notes').value = ''"
+                class="text-[11px] font-semibold text-amber-700 hover:text-amber-950"
+              >
+                Clear
+              </button>
+            </div>
+            <textarea
+              id="p2Notes"
+              rows="8"
+              placeholder="Jot down keywords only — who, when, where, 2–3 feelings/reasons, and a strong closing idea..."
+              class="flex-1 w-full bg-white border border-amber-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- PART 3 PANEL -->
+      <section id="panel-3" class="hidden space-y-4">
+        <div
+          class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span
+                class="text-[11px] font-bold uppercase tracking-wider text-blue-700"
+                >Part 3 • Two-Way Discussion</span
+              >
+              <h2
+                id="p3Topic"
+                class="text-xl font-extrabold text-slate-900 mt-0.5"
+              >
+                Topic
+              </h2>
+            </div>
+            <span
+              class="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full"
+              >Point → Reason → Example</span
+            >
+          </div>
+          <div id="p3Questions" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- PERSISTENT VOICE RECORDER & PLAYBACK BAR -->
+      <section
+        class="bg-slate-900 text-white rounded-2xl p-5 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4"
+      >
+        <div class="flex items-center gap-4 min-w-0">
+          <button
+            id="recordBtn"
+            type="button"
+            onclick="toggleRecording()"
+            class="w-12 h-12 rounded-full bg-red-600 hover:bg-red-500 flex items-center justify-center shrink-0 transition"
+            title="Start / Stop Voice Recording"
+          >
+            <i id="recordIcon" class="fas fa-microphone text-lg"></i>
+          </button>
+          <div class="leading-tight min-w-0">
+            <div id="recordStatus" class="text-sm font-bold truncate">
+              Ready to record your answer
+            </div>
+            <div class="text-xs text-slate-400 font-mono">
+              Recording time: <span id="recTime">00:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end"
+        >
+          <audio
+            id="playbackAudio"
+            controls
+            class="hidden h-9 max-w-[260px]"
+          ></audio>
+          <a
+            id="downloadRecBtn"
+            href="#"
+            download="ielts-speaking-answer.webm"
+            class="hidden text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg transition flex items-center gap-1.5"
+          >
+            <i class="fas fa-download"></i> Save
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- SELF-ASSESSMENT RUBRIC MODAL -->
+    <div
+      id="rubricModal"
+      class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden"
+      >
+        <div
+          class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between"
+        >
+          <div>
+            <div
+              class="text-[10px] font-bold uppercase tracking-wider text-blue-400"
+            >
+              Official IELTS Criteria
+            </div>
+            <h3 class="text-base font-extrabold">Speaking Self-Assessment</h3>
+          </div>
+          <button
+            type="button"
+            onclick="closeRubricModal()"
+            class="text-slate-400 hover:text-white"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="p-5 space-y-4">
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span>Fluency &amp; Coherence</span
+              ><span id="val-fc" class="text-blue-700">6.5</span>
+            </div>
+            <input
+              id="rub-fc"
+              type="range"
+              min="4"
+              max="9"
+              step="0.5"
+              value="6.5"
+              oninput="calcSpeakingBand()"
+              class="w-full accent-blue-600"
+            />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span>Lexical Resource (Vocabulary)</span
+              ><span id="val-lr" class="text-blue-700">6.5</span>
+            </div>
+            <input
+              id="rub-lr"
+              type="range"
+              min="4"
+              max="9"
+              step="0.5"
+              value="6.5"
+              oninput="calcSpeakingBand()"
+              class="w-full accent-blue-600"
+            />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span>Grammatical Range &amp; Accuracy</span
+              ><span id="val-gra" class="text-blue-700">6.5</span>
+            </div>
+            <input
+              id="rub-gra"
+              type="range"
+              min="4"
+              max="9"
+              step="0.5"
+              value="6.5"
+              oninput="calcSpeakingBand()"
+              class="w-full accent-blue-600"
+            />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span>Pronunciation</span
+              ><span id="val-p" class="text-blue-700">6.5</span>
+            </div>
+            <input
+              id="rub-p"
+              type="range"
+              min="4"
+              max="9"
+              step="0.5"
+              value="6.5"
+              oninput="calcSpeakingBand()"
+              class="w-full accent-blue-600"
+            />
+          </div>
+          <div
+            class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-center"
+          >
+            <div class="text-[11px] font-bold uppercase text-blue-700">
+              Estimated Speaking Band
+            </div>
+            <div
+              id="overallSpeakingBand"
+              class="text-3xl font-extrabold text-blue-900 mt-0.5"
+            >
+              6.5
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="saveSpeakingScore()"
+            class="w-full bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold py-2.5 rounded-lg transition"
+          >
+            Save Score to Dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div
+      id="toast"
+      class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"
+    ></div>
+
+    <script>
+      const SPEAKING_DB = {
+        demo_s1: {
+          title: "Demo – GNA Book2 Speaking Test 1",
+          part1: {
+            topic: "Daily Routine & Work-Life Balance",
+            questions: [
+              "What is your favourite part of the day? Why?",
+              "Has your daily routine changed much since you were a student?",
+              "Do you prefer planning your day in advance or being spontaneous?",
+              "How do you usually unwind after a busy week?",
+            ],
+          },
+          part2: {
+            prompt:
+              "Describe a memorable journey you took using public transport.",
+            bullets: [
+              "Where you were going and when it happened",
+              "What type of public transport you used",
+              "Who you travelled with",
+              "And explain why this journey was memorable for you.",
+            ],
+          },
+          part3: {
+            topic: "Public Transport & Modern Cities",
+            questions: [
+              "Why do some people still prefer driving private cars even in cities with good public transport?",
+              "What improvements would encourage more commuters to use buses and trains?",
+              "How might urban transport change over the next twenty years?",
+            ],
+          },
+        },
+      };
+
+      let currentKey = "demo_s1";
+      let cueInterval = null;
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let recTimerInterval = null;
+      let recSeconds = 0;
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.remove("hidden");
+        clearTimeout(window._t);
+        window._t = setTimeout(() => t.classList.add("hidden"), 2800);
+      }
+
+      function registerExternalSpeaking() {
+        if (!window.GNA_SPEAKING) return;
+        Object.values(window.GNA_SPEAKING).forEach((book) => {
+          if (!book || !book.tests) return;
+          Object.entries(book.tests).forEach(([k, v]) => {
+            SPEAKING_DB[k] = v;
+          });
+        });
+        const sel = document.getElementById("testSelect");
+        sel.innerHTML = Object.entries(SPEAKING_DB)
+          .map(([k, v]) => `<option value="${k}">${v.title}</option>`)
+          .join("");
+        currentKey = Object.keys(SPEAKING_DB)[0];
+        sel.value = currentKey;
+      }
+
+      function loadTest() {
+        currentKey = document.getElementById("testSelect").value;
+        const test = SPEAKING_DB[currentKey];
+        if (!test) return;
+
+        document.getElementById("p1Topic").textContent = test.part1.topic;
+        document.getElementById("p1Questions").innerHTML = test.part1.questions
+          .map(
+            (q, i) => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 flex gap-3">
+                    <span class="font-extrabold text-blue-700 shrink-0">Q${i + 1}.</span>
+                    <span>${q}</span>
+                </div>
+            `,
+          )
+          .join("");
+
+        document.getElementById("p2Prompt").textContent = test.part2.prompt;
+        document.getElementById("p2Bullets").innerHTML = test.part2.bullets
+          .map((b) => `<li>${b}</li>`)
+          .join("");
+
+        document.getElementById("p3Topic").textContent = test.part3.topic;
+        document.getElementById("p3Questions").innerHTML = test.part3.questions
+          .map(
+            (q, i) => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 flex gap-3">
+                    <span class="font-extrabold text-blue-700 shrink-0">Q${i + 1}.</span>
+                    <span>${q}</span>
+                </div>
+            `,
+          )
+          .join("");
+      }
+
+      function switchPart(num) {
+        [1, 2, 3].forEach((n) => {
+          document
+            .getElementById(`panel-${n}`)
+            .classList.toggle("hidden", n !== num);
+          const tab = document.getElementById(`tab-${n}`);
+          if (n === num) {
+            tab.className =
+              "part-tab px-4 py-3 text-xs font-bold text-blue-700 border-b-2 border-blue-700 shrink-0";
+          } else {
+            tab.className =
+              "part-tab px-4 py-3 text-xs font-semibold text-slate-500 hover:text-slate-900 border-b-2 border-transparent shrink-0";
+          }
+        });
+      }
+
+      function formatMMSS(sec) {
+        const m = String(Math.floor(Math.max(0, sec) / 60)).padStart(2, "0");
+        const s = String(Math.max(0, sec) % 60).padStart(2, "0");
+        return `${m}:${s}`;
+      }
+
+      function startCueTimer(mode) {
+        clearInterval(cueInterval);
+        let remaining = mode === "prep" ? 60 : 120;
+        const phaseEl = document.getElementById("p2TimerPhase");
+        phaseEl.textContent = mode === "prep" ? "Prep" : "Speak";
+        phaseEl.className =
+          mode === "prep"
+            ? "text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-800"
+            : "text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
+        document.getElementById("p2TimerDisplay").textContent =
+          formatMMSS(remaining);
+
+        cueInterval = setInterval(() => {
+          remaining--;
+          document.getElementById("p2TimerDisplay").textContent =
+            formatMMSS(remaining);
+          if (remaining <= 0) {
+            clearInterval(cueInterval);
+            if (mode === "prep") {
+              showToast("Prep time is up! Starting 2-minute speaking timer.");
+              startCueTimer("speak");
+            } else {
+              showToast("2 minutes finished! Click Stop on the recorder.");
+            }
+          }
+        }, 1000);
+      }
+
+      function resetCueTimer() {
+        clearInterval(cueInterval);
+        document.getElementById("p2TimerPhase").textContent = "Prep";
+        document.getElementById("p2TimerPhase").className =
+          "text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-800";
+        document.getElementById("p2TimerDisplay").textContent = "01:00";
+      }
+
+      async function toggleRecording() {
+        const btn = document.getElementById("recordBtn");
+        const icon = document.getElementById("recordIcon");
+        const status = document.getElementById("recordStatus");
+
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+          mediaRecorder.stop();
+          clearInterval(recTimerInterval);
+          btn.classList.remove("rec-pulse");
+          icon.className = "fas fa-microphone text-lg";
+          status.textContent = "Recording saved — ready to play back!";
+          return;
+        }
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: true,
+          });
+          recordedChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data.size > 0) recordedChunks.push(e.data);
+          };
+          mediaRecorder.onstop = () => {
+            const blob = new Blob(recordedChunks, { type: "audio/webm" });
+            const url = URL.createObjectURL(blob);
+            const audioEl = document.getElementById("playbackAudio");
+            const dlBtn = document.getElementById("downloadRecBtn");
+            audioEl.src = url;
+            audioEl.classList.remove("hidden");
+            dlBtn.href = url;
+            dlBtn.classList.remove("hidden");
+            stream.getTracks().forEach((t) => t.stop());
+          };
+
+          mediaRecorder.start();
+          recSeconds = 0;
+          document.getElementById("recTime").textContent = "00:00";
+          recTimerInterval = setInterval(() => {
+            recSeconds++;
+            document.getElementById("recTime").textContent =
+              formatMMSS(recSeconds);
+          }, 1000);
+
+          btn.classList.add("rec-pulse");
+          icon.className = "fas fa-stop text-base";
+          status.textContent = "Recording in progress...";
+        } catch (err) {
+          showToast("Microphone access denied or unavailable.");
+        }
+      }
+
+      function openRubricModal() {
+        document.getElementById("rubricModal").classList.remove("hidden");
+        calcSpeakingBand();
+      }
+      function closeRubricModal() {
+        document.getElementById("rubricModal").classList.add("hidden");
+      }
+      function calcSpeakingBand() {
+        const fc = Number(document.getElementById("rub-fc").value);
+        const lr = Number(document.getElementById("rub-lr").value);
+        const gra = Number(document.getElementById("rub-gra").value);
+        const p = Number(document.getElementById("rub-p").value);
+        document.getElementById("val-fc").textContent = fc.toFixed(1);
+        document.getElementById("val-lr").textContent = lr.toFixed(1);
+        document.getElementById("val-gra").textContent = gra.toFixed(1);
+        document.getElementById("val-p").textContent = p.toFixed(1);
+        const avg = (fc + lr + gra + p) / 4;
+        const rounded = Math.round(avg * 2) / 2;
+        document.getElementById("overallSpeakingBand").textContent =
+          rounded.toFixed(1);
+      }
+
+      function saveSpeakingScore() {
+        const band = document.getElementById("overallSpeakingBand").textContent;
+        const title = SPEAKING_DB[currentKey]?.title || currentKey;
+        try {
+          const history = JSON.parse(
+            localStorage.getItem("gna_score_history") || "[]",
+          );
+          history.unshift({
+            skill: "Speaking",
+            title,
+            band,
+            raw: "Self-Assessed",
+            date: new Date().toLocaleDateString(),
+          });
+          localStorage.setItem(
+            "gna_score_history",
+            JSON.stringify(history.slice(0, 50)),
+          );
+        } catch (e) {}
+        showToast(`Saved Band ${band} to Dashboard!`);
+        closeRubricModal();
+      }
+
+      window.addEventListener("load", () => {
+        registerExternalSpeaking();
+        loadTest();
+      });
+    </script>
+  </body>
+</html>

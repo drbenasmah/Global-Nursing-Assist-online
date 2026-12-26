@@ -1,0 +1,2135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IELTS Academic Reading Simulator</title>
+    <!-- Font Awesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <!-- Inter Font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      * {
+        font-family: "Inter", sans-serif;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+        background-color: #f8fafc;
+        color: #0f172a;
+      }
+
+      /* Resizable Split-Screen Workspace */
+      .split-workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 60%) 8px minmax(0, 1fr);
+        height: calc(100vh - 56px - 44px - var(--drawer-height, 44px));
+        transition: height 0.25s ease;
+      }
+      .pane {
+        position: relative;
+        height: 100%;
+        min-width: 0;
+        background: #ffffff;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .split-divider {
+        background: #cbd5e1;
+        cursor: col-resize;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.15s;
+        user-select: none;
+        z-index: 10;
+      }
+      .split-divider:hover,
+      .split-divider.dragging {
+        background: #2563eb;
+      }
+      .split-divider::after {
+        content: "";
+        width: 2px;
+        height: 28px;
+        background: #64748b;
+        border-radius: 9999px;
+      }
+      .split-divider:hover::after,
+      .split-divider.dragging::after {
+        background: #ffffff;
+      }
+
+      @media (max-width: 768px) {
+        .split-workspace {
+          grid-template-columns: 1fr !important;
+          grid-template-rows: 1fr 1fr;
+        }
+        .split-divider {
+          display: none;
+        }
+      }
+
+      /* Custom subtle scrollbars */
+      .custom-scroll::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      .custom-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+      }
+      .custom-scroll::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      /* CD-IELTS Text Highlights & Study Notes */
+      .ielts-highlight {
+        background-color: #fef08a;
+        border-radius: 2px;
+        padding: 0 1px;
+        cursor: pointer;
+      }
+      .ielts-note-highlight {
+        background-color: #fde68a;
+        border-bottom: 2px dotted #d97706;
+        border-radius: 2px;
+        padding: 0 2px;
+        cursor: pointer;
+      }
+      .ielts-note-highlight:hover {
+        background-color: #fcd34d;
+      }
+
+      /* Bottom Question Navigator Pills */
+      .q-pill {
+        width: 26px;
+        height: 26px;
+        font-size: 11px;
+        font-weight: 700;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        border-radius: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        position: relative;
+        flex-shrink: 0;
+        transition: all 0.15s;
+      }
+      .q-pill:hover {
+        border-color: #1e3a8a;
+        background: #eff6ff;
+      }
+      .q-pill.answered {
+        background: #1e3a8a;
+        border-color: #1e3a8a;
+        color: #ffffff;
+      }
+      .q-pill.flagged::after {
+        content: "";
+        position: absolute;
+        top: -3px;
+        right: -3px;
+        width: 8px;
+        height: 8px;
+        background: #f59e0b;
+        border-radius: 9999px;
+        border: 1px solid #ffffff;
+      }
+      .q-pill.correct {
+        background: #10b981;
+        border-color: #10b981;
+        color: #ffffff;
+      }
+      .q-pill.wrong {
+        background: #ef4444;
+        border-color: #ef4444;
+        color: #ffffff;
+      }
+
+      /* Adjustable Exam Text Scaling (Standard / Large / Extra Large) */
+      :root {
+        --passage-font-size: 19px;
+        --question-font-size: 17px;
+      }
+      #htmlPassageLeft article > div,
+      #htmlPassageLeft p,
+      #htmlPassageLeft li {
+        font-size: var(--passage-font-size) !important;
+        line-height: 1.8 !important;
+      }
+      #htmlQuestionsRight h2,
+      #htmlQuestionsRight h3 {
+        font-size: calc(var(--question-font-size) + 2px) !important;
+        line-height: 1.4 !important;
+      }
+      #htmlQuestionsRight .q-prompt,
+      #htmlQuestionsRight p,
+      #htmlQuestionsRight span,
+      #htmlQuestionsRight label,
+      #htmlQuestionsRight select,
+      #htmlQuestionsRight input {
+        font-size: var(--question-font-size) !important;
+        line-height: 1.6 !important;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ========================================================
+         1. TOP HEADER BAR (Auto-discovers books in gna_books/)
+         Naming convention: gna_books/bookX/bookX_reading_testY.js
+         ======================================================== -->
+    <header
+      class="h-[56px] bg-white border-b border-slate-300 px-4 flex items-center justify-between gap-3 z-30 relative"
+    >
+      <div class="flex items-center gap-3 min-w-0">
+        <a
+          href="sim_homepage.html"
+          title="Back to Simulator Homepage"
+          class="bg-[#e11d48] hover:bg-[#be123c] text-white font-extrabold text-xs sm:text-sm px-2.5 py-1 rounded tracking-tight shrink-0 whitespace-nowrap transition"
+        >
+          GNA IELTS
+        </a>
+        <div class="hidden sm:block leading-tight truncate">
+          <div class="text-xs font-bold text-slate-900 truncate">
+            Academic Reading Simulator
+          </div>
+          <div class="text-[10px] text-slate-500">GNA Practice Platform</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Dynamically populated from linked books/*.js files -->
+        <select
+          id="testSelect"
+          onchange="loadTest()"
+          class="text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 max-w-[200px] sm:max-w-[280px] focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="">Loading books...</option>
+        </select>
+
+        <!-- Text Size Switcher (A- / A / A+) -->
+        <div
+          class="flex items-center bg-slate-100 border border-slate-300 rounded-lg p-0.5"
+          title="Adjust reading & question text size"
+        >
+          <button
+            type="button"
+            id="fontBtn-sm"
+            onclick="setFontSize('sm')"
+            class="px-2 py-1 text-[11px] font-bold text-slate-700 rounded-md hover:bg-white transition"
+          >
+            A-
+          </button>
+          <button
+            type="button"
+            id="fontBtn-md"
+            onclick="setFontSize('md')"
+            class="px-2 py-1 text-xs font-bold text-slate-700 rounded-md hover:bg-white transition"
+          >
+            A
+          </button>
+          <button
+            type="button"
+            id="fontBtn-lg"
+            onclick="setFontSize('lg')"
+            class="px-2 py-1 text-sm font-bold text-slate-700 rounded-md hover:bg-white transition"
+          >
+            A+
+          </button>
+        </div>
+
+        <!-- Refresh-Proof 60-Minute Exam Timer -->
+        <button
+          id="timerBtn"
+          type="button"
+          onclick="toggleTimer()"
+          title="Click to start or pause 60-minute timer"
+          class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-mono font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition"
+        >
+          <i class="far fa-clock text-blue-400"></i>
+          <span id="timerDisplay">60:00</span>
+        </button>
+
+        <!-- Single Primary Submit Button -->
+        <button
+          type="button"
+          onclick="openSubmitModal()"
+          class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm transition"
+        >
+          <i class="fas fa-check-circle"></i>
+          <span class="hidden sm:inline">Finish &amp; Score</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================================
+         2. RESIZABLE SPLIT-SCREEN WORKSPACE
+         ======================================================== -->
+    <main id="splitWorkspace" class="split-workspace">
+      <!-- LEFT PANE: Reading Passage -->
+      <section class="pane border-r border-slate-300">
+        <div
+          class="h-8 bg-slate-800 text-slate-200 px-3 flex items-center justify-between text-[11px] font-semibold shrink-0 gap-2"
+        >
+          <span class="flex items-center gap-1.5 truncate">
+            <i class="fas fa-book-open text-blue-400"></i>
+            <span>Reading Passage</span>
+          </span>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onclick="toggleNotesPanel()"
+              class="px-2 py-0.5 rounded bg-slate-700 hover:bg-amber-600 text-[10px] font-bold transition flex items-center gap-1"
+              title="Toggle Study Notes & Scratchpad"
+            >
+              <i class="fas fa-sticky-note text-amber-300"></i>
+              <span>Notes (<span id="notesCount">0</span>)</span>
+            </button>
+            <button
+              type="button"
+              onclick="clearPassageHighlights()"
+              class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-red-600 text-[10px] font-bold transition"
+              title="Clear all highlights and notes on this test"
+            >
+              <i class="fas fa-eraser"></i>
+            </button>
+            <span id="leftPageHint" class="text-slate-400 hidden sm:inline"
+              >Passages 1–3</span
+            >
+          </div>
+        </div>
+
+        <!-- Collapsible Study Notes & Scratchpad Panel -->
+        <div
+          id="notesPanel"
+          class="hidden bg-amber-50/95 border-b border-amber-200 p-3 max-h-56 overflow-y-auto custom-scroll shrink-0 space-y-2.5"
+        >
+          <div class="flex items-center justify-between">
+            <span
+              class="text-[11px] font-extrabold text-amber-900 uppercase tracking-wide flex items-center gap-1.5"
+            >
+              <i class="fas fa-sticky-note text-amber-600"></i> Passage Notes
+              &amp; Scratchpad
+            </span>
+            <button
+              type="button"
+              onclick="toggleNotesPanel()"
+              class="text-amber-700 hover:text-amber-950 text-xs px-1"
+            >
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div id="notesList" class="space-y-1.5"></div>
+          <div>
+            <label
+              for="passageScratchpad"
+              class="block text-[10px] font-bold text-amber-800 uppercase mb-1"
+              >Quick Scratchpad (Autosaved)</label
+            >
+            <textarea
+              id="passageScratchpad"
+              rows="2"
+              oninput="saveScratchpad()"
+              placeholder="Jot down keywords, paragraph summaries, or paraphrases..."
+              class="w-full text-xs bg-white border border-amber-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Dynamic Passage Container (populated from books/*.js) -->
+        <div
+          id="htmlPassageLeft"
+          class="flex-1 overflow-y-auto custom-scroll p-6 sm:p-8 bg-white text-slate-800 text-[15px] leading-relaxed select-text"
+        ></div>
+      </section>
+
+      <!-- DRAGGABLE DIVIDER -->
+      <div
+        id="splitDivider"
+        class="split-divider"
+        title="Drag to resize panes"
+      ></div>
+
+      <!-- RIGHT PANE: Interactive Questions -->
+      <section class="pane">
+        <div
+          class="h-8 bg-slate-800 text-slate-200 px-3 flex items-center justify-between text-[11px] font-semibold shrink-0 gap-2"
+        >
+          <span class="flex items-center gap-1.5 truncate">
+            <i class="fas fa-question-circle text-emerald-400"></i>
+            <span>Questions</span>
+          </span>
+          <div class="hidden md:flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onclick="setSplitRatio(60)"
+              class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-blue-600 text-[10px] font-bold transition"
+              title="60% Passage / 40% Questions"
+            >
+              60/40
+            </button>
+            <button
+              type="button"
+              onclick="setSplitRatio(50)"
+              class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-blue-600 text-[10px] font-bold transition"
+              title="50% Passage / 50% Questions"
+            >
+              50/50
+            </button>
+            <button
+              type="button"
+              onclick="setSplitRatio(40)"
+              class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-blue-600 text-[10px] font-bold transition"
+              title="40% Passage / 60% Questions"
+            >
+              40/60
+            </button>
+          </div>
+          <span id="rightPageHint" class="text-slate-400 shrink-0">Q1–Q40</span>
+        </div>
+
+        <!-- Dynamic Questions Container (populated from books/*.js) -->
+        <div
+          id="htmlQuestionsRight"
+          class="flex-1 overflow-y-auto custom-scroll p-5 bg-slate-50 text-slate-800 text-sm space-y-5"
+        ></div>
+      </section>
+    </main>
+
+    <!-- ========================================================
+         3. PERSISTENT BOTTOM QUESTION NAVIGATOR BAR (Q1–Q40)
+         ======================================================== -->
+    <div
+      id="navigatorBar"
+      class="fixed left-0 right-0 h-[44px] bg-[#f1f5f9] border-t border-slate-300 px-3 flex items-center justify-between gap-2 z-30 transition-all duration-200"
+      style="bottom: var(--drawer-height, 44px)"
+    >
+      <div
+        id="questionPalette"
+        class="flex items-center gap-1 overflow-x-auto custom-scroll py-1 flex-1 min-w-0"
+      ></div>
+      <div
+        class="hidden md:flex items-center gap-3 text-[10px] font-semibold text-slate-600 shrink-0 pl-2 border-l border-slate-300"
+      >
+        <span class="flex items-center gap-1"
+          ><span
+            class="w-2.5 h-2.5 rounded-sm bg-white border border-slate-400 inline-block"
+          ></span>
+          Unanswered</span
+        >
+        <span class="flex items-center gap-1"
+          ><span
+            class="w-2.5 h-2.5 rounded-sm bg-[#1e3a8a] inline-block"
+          ></span>
+          Answered</span
+        >
+        <span class="flex items-center gap-1"
+          ><span
+            class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"
+          ></span>
+          Flagged (Right-click)</span
+        >
+      </div>
+    </div>
+
+    <!-- ========================================================
+         4. COLLAPSIBLE BOTTOM ANSWER SHEET DRAWER
+         ======================================================== -->
+    <div
+      id="answerDrawer"
+      class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-300 shadow-[0_-6px_24px_rgba(15,23,42,0.12)] z-40 flex flex-col"
+      style="height: 44px; transition: height 0.25s ease"
+    >
+      <div
+        onclick="toggleAnswerDrawer()"
+        class="h-[44px] px-4 bg-slate-900 text-white flex items-center justify-between cursor-pointer select-none shrink-0"
+      >
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold">
+          <i
+            id="drawerChevron"
+            class="fas fa-chevron-up text-blue-400 transition-transform"
+          ></i>
+          <span>Answer Sheet Drawer (Q1–Q40)</span>
+          <span
+            id="answeredCount"
+            class="ml-2 bg-slate-700 text-slate-200 text-[11px] font-medium px-2 py-0.5 rounded-full"
+            >0 / 40</span
+          >
+        </div>
+        <div class="flex items-center gap-2" onclick="event.stopPropagation()">
+          <span
+            id="scoreBadge"
+            class="hidden bg-emerald-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full"
+            >Band --</span
+          >
+          <button
+            type="button"
+            onclick="clearAnswers()"
+            class="text-[11px] font-medium text-slate-300 hover:text-white px-2 py-1 rounded"
+          >
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll p-4 bg-slate-50">
+        <!-- Summary Banner (shown after grading) -->
+        <div
+          id="diagnosisBanner"
+          class="hidden mb-4 p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div>
+            <div class="flex items-center gap-2">
+              <span
+                id="finalScoreText"
+                class="text-base font-extrabold text-slate-900"
+                >Score: 0 / 40</span
+              >
+              <span
+                id="finalBandText"
+                class="text-xs font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full"
+                >Band 0.0</span
+              >
+            </div>
+            <p id="weaknessText" class="text-xs text-slate-600 mt-1"></p>
+          </div>
+          <button
+            type="button"
+            onclick="openReportModal()"
+            class="text-xs font-semibold bg-blue-700 text-white px-3.5 py-2 rounded-lg hover:bg-blue-800 shrink-0 flex items-center gap-1.5 shadow-sm transition"
+          >
+            <i class="fas fa-chart-bar"></i>
+            <span>View Full Report</span>
+          </button>
+        </div>
+
+        <!-- 40-Question Grid -->
+        <div
+          id="answerGrid"
+          class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-8 gap-2.5"
+        ></div>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         5. MODALS & FLOATING TOOLBARS
+         ======================================================== -->
+    <!-- Submit Confirmation Modal -->
+    <div
+      id="submitModal"
+      class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm p-5"
+      >
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-base font-bold text-slate-900">
+            Finish &amp; Score Test?
+          </h3>
+          <button
+            type="button"
+            onclick="closeSubmitModal()"
+            class="text-slate-400 hover:text-slate-700"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <p
+          id="submitModalMsg"
+          class="text-xs text-slate-600 mb-5 leading-relaxed"
+        ></p>
+        <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            onclick="closeSubmitModal()"
+            class="text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-lg"
+          >
+            Go Back &amp; Review
+          </button>
+          <button
+            type="button"
+            onclick="confirmSubmitTest()"
+            class="text-xs font-semibold bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-lg"
+          >
+            Submit &amp; Score
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Post-Test Performance Report Modal -->
+    <div
+      id="reportModal"
+      class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden"
+      >
+        <div
+          class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0"
+        >
+          <div>
+            <div
+              class="text-[11px] font-semibold uppercase tracking-wider text-blue-400"
+            >
+              Post-Test Performance Report
+            </div>
+            <h3 id="reportTestTitle" class="text-lg font-extrabold">
+              Test Report
+            </h3>
+          </div>
+          <button
+            type="button"
+            onclick="closeReportModal()"
+            class="text-slate-400 hover:text-white p-1.5 rounded-lg transition"
+          >
+            <i class="fas fa-times text-lg"></i>
+          </button>
+        </div>
+
+        <div
+          class="flex-1 overflow-y-auto custom-scroll p-5 space-y-5 bg-slate-50"
+        >
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div
+              class="bg-white border border-slate-200 rounded-xl p-3.5 text-center shadow-sm"
+            >
+              <div class="text-[11px] font-semibold text-slate-500 uppercase">
+                Raw Score
+              </div>
+              <div
+                id="repScore"
+                class="text-2xl font-extrabold text-slate-900 mt-0.5"
+              >
+                0 / 40
+              </div>
+            </div>
+            <div
+              class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-center shadow-sm"
+            >
+              <div class="text-[11px] font-semibold text-blue-700 uppercase">
+                Academic Band
+              </div>
+              <div
+                id="repBand"
+                class="text-2xl font-extrabold text-blue-800 mt-0.5"
+              >
+                0.0
+              </div>
+            </div>
+            <div
+              class="bg-white border border-slate-200 rounded-xl p-3.5 text-center shadow-sm"
+            >
+              <div class="text-[11px] font-semibold text-slate-500 uppercase">
+                Accuracy
+              </div>
+              <div
+                id="repAccuracy"
+                class="text-2xl font-extrabold text-emerald-600 mt-0.5"
+              >
+                0%
+              </div>
+            </div>
+            <div
+              class="bg-white border border-slate-200 rounded-xl p-3.5 text-center shadow-sm"
+            >
+              <div class="text-[11px] font-semibold text-slate-500 uppercase">
+                Time Used
+              </div>
+              <div
+                id="repTimeUsed"
+                class="text-2xl font-extrabold text-slate-800 mt-0.5"
+              >
+                00:00
+              </div>
+            </div>
+          </div>
+
+          <!-- Actionable Coaching Tip -->
+          <div
+            class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3"
+          >
+            <div
+              class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5"
+            >
+              <i class="fas fa-lightbulb"></i>
+            </div>
+            <div>
+              <div
+                id="repInsightTitle"
+                class="text-xs font-extrabold text-amber-900 uppercase tracking-wide"
+              >
+                Priority Focus Area
+              </div>
+              <p
+                id="repInsightText"
+                class="text-xs text-amber-800 mt-1 leading-relaxed"
+              ></p>
+            </div>
+          </div>
+
+          <!-- Breakdown by Question Type -->
+          <div
+            class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm"
+          >
+            <h4
+              class="text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2"
+            >
+              <i class="fas fa-layer-group text-blue-600"></i> Accuracy by
+              Question Type
+            </h4>
+            <div id="repTypeBreakdown" class="space-y-3"></div>
+          </div>
+
+          <!-- Missed & Unanswered Review -->
+          <div
+            class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm"
+          >
+            <div class="flex items-center justify-between mb-3">
+              <h4
+                class="text-sm font-extrabold text-slate-900 flex items-center gap-2"
+              >
+                <i class="fas fa-exclamation-circle text-red-500"></i> Missed
+                &amp; Unanswered Review
+              </h4>
+              <span
+                id="repMissedCount"
+                class="text-[11px] font-bold bg-red-50 text-red-700 px-2.5 py-0.5 rounded-full"
+                >0 missed</span
+              >
+            </div>
+            <div
+              id="repMissedList"
+              class="divide-y divide-slate-100 max-h-64 overflow-y-auto custom-scroll"
+            ></div>
+          </div>
+        </div>
+
+        <div
+          class="px-5 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0"
+        >
+          <span class="text-[11px] text-slate-500 flex items-center gap-1.5">
+            <i class="fas fa-spell-check text-emerald-600"></i>
+            Flexible scoring: UK/US spelling, case, hyphens &amp; punctuation
+            accepted.
+          </span>
+          <div class="flex items-center gap-2 ml-auto">
+            <button
+              type="button"
+              onclick="
+                closeReportModal();
+                clearAnswers();
+              "
+              class="text-xs font-semibold text-slate-600 hover:text-red-600 px-3 py-2 rounded-lg transition"
+            >
+              <i class="fas fa-redo mr-1"></i> Retake Test
+            </button>
+            <button
+              type="button"
+              onclick="closeReportModal()"
+              class="text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg transition"
+            >
+              Close &amp; Review Sheet
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Text Highlight & Study Note Toolbar -->
+    <div
+      id="highlightToolbar"
+      class="hidden fixed z-50 bg-slate-900 text-white rounded-lg shadow-xl px-2 py-1 flex items-center gap-1.5 text-xs"
+    >
+      <button
+        type="button"
+        onclick="applyHighlight()"
+        class="hover:text-yellow-300 font-semibold px-1.5 py-0.5 flex items-center gap-1"
+      >
+        <i class="fas fa-highlighter text-yellow-300"></i> Highlight
+      </button>
+      <span class="text-slate-600">|</span>
+      <button
+        type="button"
+        onclick="openNoteModalFromSelection()"
+        class="hover:text-amber-300 font-semibold px-1.5 py-0.5 flex items-center gap-1"
+      >
+        <i class="fas fa-sticky-note text-amber-300"></i> Add Note
+      </button>
+      <span class="text-slate-600">|</span>
+      <button
+        type="button"
+        onclick="hideHighlightToolbar()"
+        class="hover:text-slate-300 px-1 py-0.5"
+      >
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- Study Note Modal -->
+    <div
+      id="noteModal"
+      class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-5"
+      >
+        <div class="flex items-center justify-between mb-2">
+          <h3
+            id="noteModalTitle"
+            class="text-base font-bold text-slate-900 flex items-center gap-2"
+          >
+            <i class="fas fa-sticky-note text-amber-500"></i> Add Study Note
+          </h3>
+          <button
+            type="button"
+            onclick="closeNoteModal()"
+            class="text-slate-400 hover:text-slate-700"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div
+          id="noteModalQuote"
+          class="text-xs italic text-slate-600 bg-amber-50 border-l-4 border-amber-400 px-3 py-2 rounded-r-lg mb-3 max-h-24 overflow-y-auto"
+        ></div>
+        <textarea
+          id="noteModalInput"
+          rows="3"
+          placeholder="Write your note, synonym, or explanation..."
+          class="w-full text-sm border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400 mb-4"
+        ></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <button
+            id="deleteNoteBtn"
+            type="button"
+            onclick="deleteActiveNote()"
+            class="hidden text-xs font-semibold text-red-600 hover:bg-red-50 px-3 py-2 rounded-lg transition"
+          >
+            <i class="fas fa-trash mr-1"></i> Delete
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button
+              type="button"
+              onclick="closeNoteModal()"
+              class="text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-lg"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onclick="saveNoteFromModal()"
+              class="text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg"
+            >
+              Save Note
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Non-blocking Toast Notification -->
+    <div
+      id="toast"
+      class="hidden fixed bottom-24 right-4 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl border border-slate-700"
+    ></div>
+
+    <!-- ========================================================
+         7. SIMULATOR ENGINE SCRIPT
+         ======================================================== -->
+    <script>
+      // ------------------------------------------------------------
+      // STATE & REGISTRY
+      // ------------------------------------------------------------
+      const testDatabase = {};
+      let currentTestKey = "";
+      let drawerOpen = false;
+      let flaggedQuestions = new Set();
+      let savedRange = null;
+      let defaultPassageHTML = "";
+      let passageNotes = [];
+      let activeNoteId = null;
+
+      // Timer state
+      let timerSeconds = 3600;
+      let timerInterval = null;
+      let timerRunning = false;
+      let warned10 = false;
+      let warned5 = false;
+
+      // ------------------------------------------------------------
+      // SAFE STORAGE & TOAST HELPERS
+      // ------------------------------------------------------------
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.remove("hidden");
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(
+          () => toast.classList.add("hidden"),
+          3000,
+        );
+      }
+
+      function safeGetStorage(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeSetStorage(key, val) {
+        try {
+          localStorage.setItem(key, val);
+        } catch (e) {}
+      }
+
+      function safeRemoveStorage(key) {
+        try {
+          localStorage.removeItem(key);
+        } catch (e) {}
+      }
+
+      // ------------------------------------------------------------
+      // BOOK REGISTRATION & TEST SELECTOR
+      // ------------------------------------------------------------
+      function registerExternalBooks() {
+        const registries = [window.GNA_BOOKS, window.CAMBRIDGE_BOOKS];
+        registries.forEach((registry) => {
+          if (!registry) return;
+          Object.values(registry).forEach((book) => {
+            if (!book || !book.tests) return;
+            Object.entries(book.tests).forEach(([testKey, testData]) => {
+              let cleanTitle = (testData.title || testKey)
+                .replace(/\s*\(Original\)\s*/gi, "")
+                .replace(
+                  /^\s*Book\s+(\d+)\s*[–-]\s*Test\s+(\d+)/i,
+                  "GNA Book$1 - Test $2",
+                )
+                .trim();
+              testDatabase[testKey] = {
+                ...testData,
+                title: cleanTitle,
+                bookTitle: book.bookTitle || "GNA IELTS",
+              };
+            });
+          });
+        });
+      }
+
+      function populateTestSelector() {
+        const select = document.getElementById("testSelect");
+        const keys = Object.keys(testDatabase);
+
+        if (keys.length === 0) {
+          select.innerHTML = `<option value="">No book files linked</option>`;
+          renderNoBooksState();
+          return false;
+        }
+
+        // Group tests by bookTitle for clean <optgroup> dropdown
+        const groups = {};
+        keys.forEach((key) => {
+          const test = testDatabase[key];
+          const groupName = test.bookTitle || "GNA IELTS";
+          if (!groups[groupName]) groups[groupName] = [];
+          groups[groupName].push({ key, ...test });
+        });
+
+        select.innerHTML = Object.entries(groups)
+          .map(
+            ([groupName, tests]) => `
+                <optgroup label="${groupName}">
+                    ${tests.map((t) => `<option value="${t.key}">${t.title}</option>`).join("")}
+                </optgroup>
+            `,
+          )
+          .join("");
+
+        // Restore last opened test if available
+        const lastKey = safeGetStorage("ielts_last_test");
+        currentTestKey = lastKey && testDatabase[lastKey] ? lastKey : keys[0];
+        select.value = currentTestKey;
+        return true;
+      }
+
+      function renderNoBooksState() {
+        document.getElementById("htmlPassageLeft").innerHTML = `
+                <div class="max-w-lg mx-auto py-16 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4 text-2xl">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h2 class="text-lg font-extrabold text-slate-900 mb-2">No Book Files Found Yet</h2>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                        Make sure <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">book2_reading_test1.js</code> is saved inside your <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">gna_books/book2/</code> folder and linked in <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">reading_simulator_index.html</code>.
+                    </p>
+                </div>
+            `;
+        document.getElementById("htmlQuestionsRight").innerHTML = `
+                <div class="bg-white border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500">
+                    Questions will appear here once a book file is loaded.
+                </div>
+            `;
+      }
+
+      // ------------------------------------------------------------
+      // FLEXIBLE IELTS SCORING & BAND CONVERSION
+      // ------------------------------------------------------------
+      const SPELLING_VARIANTS = {
+        PROGRAMME: "PROGRAM",
+        PROGRAMMES: "PROGRAMS",
+        ORGANISATION: "ORGANIZATION",
+        ORGANISATIONS: "ORGANIZATIONS",
+        RECOGNISE: "RECOGNIZE",
+        RECOGNISED: "RECOGNIZED",
+        RECOGNISING: "RECOGNIZING",
+        ANALYSE: "ANALYZE",
+        ANALYSED: "ANALYZED",
+        ANALYSING: "ANALYZING",
+        SPECIALISE: "SPECIALIZE",
+        SPECIALISED: "SPECIALIZED",
+        UTILISE: "UTILIZE",
+        UTILISED: "UTILIZED",
+        MINIMISE: "MINIMIZE",
+        MAXIMISE: "MAXIMIZE",
+        CENTRE: "CENTER",
+        CENTRES: "CENTERS",
+        METRE: "METER",
+        METRES: "METERS",
+        KILOMETRE: "KILOMETER",
+        KILOMETRES: "KILOMETERS",
+        LITRE: "LITER",
+        LITRES: "LITERS",
+        COLOUR: "COLOR",
+        COLOURS: "COLORS",
+        BEHAVIOUR: "BEHAVIOR",
+        BEHAVIOURS: "BEHAVIORS",
+        LABOUR: "LABOR",
+        FAVOUR: "FAVOR",
+        FAVOURABLE: "FAVORABLE",
+        HARBOUR: "HARBOR",
+        NEIGHBOUR: "NEIGHBOR",
+        NEIGHBOURING: "NEIGHBORING",
+        DEFENCE: "DEFENSE",
+        DEFENCES: "DEFENSES",
+        LICENCE: "LICENSE",
+        OFFENCE: "OFFENSE",
+        PRACTISE: "PRACTICE",
+        TRAVELLING: "TRAVELING",
+        TRAVELLED: "TRAVELED",
+        TRAVELLER: "TRAVELER",
+        MODELLING: "MODELING",
+        MODELLED: "MODELED",
+        LABELLING: "LABELING",
+        LABELLED: "LABELED",
+        CATALOGUE: "CATALOG",
+        DIALOGUE: "DIALOG",
+        GREY: "GRAY",
+        TYRE: "TIRE",
+        ALUMINIUM: "ALUMINUM",
+        AEROPLANE: "AIRPLANE",
+        AGEING: "AGING",
+        FULFIL: "FULFILL",
+        SKILFUL: "SKILLFUL",
+        ENROLMENT: "ENROLLMENT",
+      };
+
+      function normalizeAnswer(str) {
+        if (!str) return "";
+        let cleaned = str.trim().toUpperCase();
+        cleaned = cleaned.replace(/\bN\s*\/\s*G\b/g, "NG");
+        cleaned = cleaned.replace(/(\d),(\d)/g, "$1$2");
+        cleaned = cleaned.replace(/[-–—/]+/g, " ");
+        cleaned = cleaned.replace(/[.,;:!?'"()]/g, "");
+        return cleaned
+          .split(/\s+/)
+          .filter(Boolean)
+          .map(
+            (word) =>
+              SPELLING_VARIANTS[word] ||
+              word.replace(/ISATION(S?)$/, "IZATION$1"),
+          )
+          .join(" ");
+      }
+
+      function isAnswerMatch(userRaw, validList) {
+        const normUser = normalizeAnswer(userRaw);
+        if (!normUser) return false;
+        const compactUser = normUser.replace(/\s+/g, "");
+        return validList.some((valid) => {
+          const normValid = normalizeAnswer(valid);
+          if (normUser === normValid) return true;
+          return compactUser === normValid.replace(/\s+/g, "");
+        });
+      }
+
+      function convertReadingBand(score) {
+        if (score >= 39) return 9.0;
+        if (score >= 37) return 8.5;
+        if (score >= 35) return 8.0;
+        if (score >= 33) return 7.5;
+        if (score >= 30) return 7.0;
+        if (score >= 27) return 6.5;
+        if (score >= 23) return 6.0;
+        if (score >= 19) return 5.5;
+        if (score >= 15) return 5.0;
+        if (score >= 13) return 4.5;
+        if (score >= 10) return 4.0;
+        if (score >= 8) return 3.5;
+        if (score >= 6) return 3.0;
+        if (score >= 4) return 2.5;
+        if (score >= 1) return 2.0;
+        return 0.0;
+      }
+
+      // ------------------------------------------------------------
+      // LOAD TEST, ANSWER GRID & BI-DIRECTIONAL SYNC
+      // ------------------------------------------------------------
+      function buildPassageFromData(test) {
+        if (!Array.isArray(test.passages)) return test.passageHTML || "";
+        return test.passages
+          .map((p) => {
+            const body = Array.isArray(p.paragraphs)
+              ? p.paragraphs.map((txt) => `<p>${txt}</p>`).join("")
+              : p.html || "";
+            return `
+                    <article class="max-w-3xl mx-auto mb-10 pb-8 border-b border-slate-200 last:border-b-0">
+                        <div class="text-sm font-bold uppercase tracking-wider text-blue-700 mb-1">
+                            Reading Passage ${p.num} • ${test.title}
+                        </div>
+                        <h1 class="text-3xl font-extrabold text-slate-900 mb-2">${p.title || `Reading Passage ${p.num}`}</h1>
+                        <p class="text-sm italic text-slate-500 mb-5 pb-3 border-b border-slate-200">
+                            You should spend about 20 minutes on Questions ${p.qRange || "1–40"}, which are based on Reading Passage ${p.num} below.
+                        </p>
+                        <div class="space-y-4 text-slate-800">${body}</div>
+                    </article>
+                `;
+          })
+          .join("");
+      }
+
+      function buildQuestionsFromData(test) {
+        if (!Array.isArray(test.questions)) return test.questionsHTML || "";
+        return test.questions
+          .map((group) => {
+            if (group.kind === "html") return group.html || "";
+
+            const items = group.items || {};
+            const entries = Object.entries(items);
+
+            if (group.kind === "select") {
+              const optionTags = (group.options || [])
+                .map((o) => `<option value="${o}">${o}</option>`)
+                .join("");
+              const rows = entries
+                .map(
+                  ([q, label]) => `
+                        <div class="flex items-center justify-between gap-3 py-2.5 border-b border-slate-100 last:border-b-0">
+                            <span class="q-prompt text-slate-800"><strong class="text-slate-900">${q}.</strong> ${label}</span>
+                            <select onchange="syncInlineAnswer(${q}, this.value)" class="border border-slate-300 rounded-md px-2.5 py-1.5 font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 shrink-0">
+                                <option value="">—</option>${optionTags}
+                            </select>
+                        </div>
+                    `,
+                )
+                .join("");
+              return `
+                        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+                            <h2 class="font-extrabold text-slate-900 mb-1">${group.heading || ""}</h2>
+                            <p class="text-slate-600 mb-3">${group.instruction || ""}</p>
+                            <div class="space-y-1">${rows}</div>
+                        </div>
+                    `;
+            }
+
+            // Default: "input" (Short Answer, Completion, etc.)
+            const rows = entries
+              .map(
+                ([q, label]) => `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2.5 border-b border-slate-100 last:border-b-0">
+                        <span class="q-prompt text-slate-800"><strong class="text-slate-900">${q}.</strong> ${label}</span>
+                        <input type="text" oninput="syncInlineAnswer(${q}, this.value)" placeholder="Type answer..." class="w-full sm:w-48 border border-slate-300 rounded-md px-3 py-1.5 font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 shrink-0">
+                    </div>
+                `,
+              )
+              .join("");
+            return `
+                    <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+                        <h2 class="font-extrabold text-slate-900 mb-1">${group.heading || ""}</h2>
+                        <p class="text-slate-600 mb-3">${group.instruction || ""}</p>
+                        <div class="space-y-1">${rows}</div>
+                    </div>
+                `;
+          })
+          .join("");
+      }
+
+      function loadTest() {
+        const select = document.getElementById("testSelect");
+        currentTestKey = select.value;
+        const test = testDatabase[currentTestKey];
+        if (!test) return;
+
+        safeSetStorage("ielts_last_test", currentTestKey);
+
+        // Reset any running timer loop before restoring this test's timer
+        clearInterval(timerInterval);
+        timerRunning = false;
+        timerSeconds = 3600;
+        warned10 = false;
+        warned5 = false;
+
+        document.getElementById("leftPageHint").textContent =
+          test.pageHint || test.title;
+        document.getElementById("rightPageHint").textContent =
+          test.pageHint || "Q1–Q40";
+        document.getElementById("diagnosisBanner").classList.add("hidden");
+        document.getElementById("scoreBadge").classList.add("hidden");
+
+        const passageEl = document.getElementById("htmlPassageLeft");
+        const questionsEl = document.getElementById("htmlQuestionsRight");
+
+        defaultPassageHTML =
+          buildPassageFromData(test) ||
+          `<p class="text-xs text-slate-500">No passage found for ${test.title}.</p>`;
+        passageEl.innerHTML = defaultPassageHTML;
+        passageEl.scrollTop = 0;
+
+        questionsEl.innerHTML =
+          buildQuestionsFromData(test) ||
+          `<p class="text-xs text-slate-500">No inline questions found for ${test.title}. Use the Answer Sheet Drawer below.</p>`;
+        questionsEl.scrollTop = 0;
+
+        flaggedQuestions.clear();
+        renderAnswerGrid();
+        renderQuestionPalette();
+        restoreProgress();
+        restorePassageHighlights();
+        restoreNotes();
+        restoreTimer();
+        showToast(`Loaded ${test.title}`);
+      }
+
+      function renderAnswerGrid() {
+        const grid = document.getElementById("answerGrid");
+        const test = testDatabase[currentTestKey];
+        if (!test || !test.answers) return;
+
+        grid.innerHTML = test.answers
+          .map(
+            (item) => `
+                <div id="qwrap-${item.q}" class="bg-white border border-slate-200 rounded-lg p-2 flex flex-col gap-1 transition">
+                    <div class="flex items-center justify-between">
+                        <label for="ans-${item.q}" class="text-[11px] font-bold text-slate-700">Q${item.q}</label>
+                        <span class="text-[9px] text-slate-400 truncate max-w-[90px]" title="${item.type}">${item.type}</span>
+                    </div>
+                    <input id="ans-${item.q}" type="text" oninput="syncDrawerToInline(${item.q}, this.value)" placeholder="Answer..." class="text-xs font-medium bg-slate-50 border border-slate-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                    <div id="key-${item.q}" class="hidden text-[10px] font-semibold text-emerald-700 truncate"></div>
+                </div>
+            `,
+          )
+          .join("");
+        updateAnsweredCount();
+      }
+
+      function findInlineControl(qNum) {
+        const container = document.getElementById("htmlQuestionsRight");
+        if (!container) return null;
+        return container.querySelector(
+          `[onchange^="syncInlineAnswer(${qNum},"], [oninput^="syncInlineAnswer(${qNum},"]`,
+        );
+      }
+
+      // Called by inline inputs/selects inside books/*.js
+      function syncInlineAnswer(qNum, val) {
+        const drawerInput = document.getElementById(`ans-${qNum}`);
+        if (drawerInput && drawerInput.value !== val) {
+          drawerInput.value = val;
+        }
+        updateAnsweredCount();
+      }
+
+      // Called by drawer inputs to keep inline inputs in sync
+      function syncDrawerToInline(qNum, val) {
+        const inlineEl = findInlineControl(qNum);
+        if (inlineEl && inlineEl.value !== val) {
+          inlineEl.value = val;
+        }
+        updateAnsweredCount();
+      }
+
+      function updateAnsweredCount() {
+        const test = testDatabase[currentTestKey];
+        const total = test && test.answers ? test.answers.length : 40;
+        let count = 0;
+        for (let i = 1; i <= total; i++) {
+          const el = document.getElementById(`ans-${i}`);
+          const hasVal = el && el.value.trim() !== "";
+          if (hasVal) count++;
+          const pill = document.getElementById(`pill-${i}`);
+          if (pill) pill.classList.toggle("answered", hasVal);
+        }
+        document.getElementById("answeredCount").textContent =
+          `${count} / ${total}`;
+        saveProgress();
+      }
+
+      function renderQuestionPalette() {
+        const palette = document.getElementById("questionPalette");
+        const test = testDatabase[currentTestKey];
+        const total = test && test.answers ? test.answers.length : 40;
+        let html = "";
+        for (let i = 1; i <= total; i++) {
+          const flagged = flaggedQuestions.has(i) ? "flagged" : "";
+          html += `<button id="pill-${i}" type="button" onclick="focusQuestion(${i})" oncontextmenu="toggleFlag(event, ${i})" title="Q${i} (Click to jump, Right-click to flag)" class="q-pill ${flagged}">${i}</button>`;
+        }
+        palette.innerHTML = html;
+      }
+
+      function focusQuestion(qNum) {
+        const inlineEl = findInlineControl(qNum);
+        if (inlineEl) {
+          inlineEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          inlineEl.focus();
+          return;
+        }
+        if (!drawerOpen) toggleAnswerDrawer();
+        const el = document.getElementById(`ans-${qNum}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.focus();
+        }
+      }
+
+      function toggleFlag(event, qNum) {
+        event.preventDefault();
+        if (flaggedQuestions.has(qNum)) {
+          flaggedQuestions.delete(qNum);
+        } else {
+          flaggedQuestions.add(qNum);
+        }
+        const pill = document.getElementById(`pill-${qNum}`);
+        if (pill) pill.classList.toggle("flagged", flaggedQuestions.has(qNum));
+        saveProgress();
+      }
+
+      // ------------------------------------------------------------
+      // ANSWER SHEET DRAWER & CLEAR
+      // ------------------------------------------------------------
+      function toggleAnswerDrawer() {
+        drawerOpen = !drawerOpen;
+        const drawer = document.getElementById("answerDrawer");
+        const chevron = document.getElementById("drawerChevron");
+        const height = drawerOpen ? "320px" : "44px";
+        drawer.style.height = height;
+        document.documentElement.style.setProperty("--drawer-height", height);
+        if (chevron)
+          chevron.style.transform = drawerOpen
+            ? "rotate(180deg)"
+            : "rotate(0deg)";
+      }
+
+      function clearAnswers() {
+        if (!currentTestKey) return;
+        for (let i = 1; i <= 40; i++) {
+          const input = document.getElementById(`ans-${i}`);
+          const wrap = document.getElementById(`qwrap-${i}`);
+          const keyEl = document.getElementById(`key-${i}`);
+          const pill = document.getElementById(`pill-${i}`);
+          if (input) input.value = "";
+          if (wrap)
+            wrap.className =
+              "bg-white border border-slate-200 rounded-lg p-2 flex flex-col gap-1 transition";
+          if (keyEl) {
+            keyEl.textContent = "";
+            keyEl.classList.add("hidden");
+          }
+          if (pill) pill.classList.remove("answered", "correct", "wrong");
+        }
+        const rightPane = document.getElementById("htmlQuestionsRight");
+        if (rightPane) {
+          rightPane.querySelectorAll("input, select").forEach((el) => {
+            el.value = "";
+          });
+        }
+        flaggedQuestions.clear();
+        renderQuestionPalette();
+        document.getElementById("diagnosisBanner").classList.add("hidden");
+        document.getElementById("scoreBadge").classList.add("hidden");
+        safeRemoveStorage(`ielts_progress_${currentTestKey}`);
+        safeRemoveStorage(`ielts_timer_end_${currentTestKey}`);
+        safeRemoveStorage(`ielts_timer_paused_${currentTestKey}`);
+
+        clearInterval(timerInterval);
+        timerRunning = false;
+        timerSeconds = 3600;
+        warned10 = false;
+        warned5 = false;
+        updateTimerUI();
+        updateAnsweredCount();
+        showToast("All answers and timer cleared.");
+      }
+
+      // ------------------------------------------------------------
+      // HIGHLIGHTS & PERSISTENT STUDY NOTES
+      // ------------------------------------------------------------
+      document.addEventListener("mouseup", () => {
+        const sel = window.getSelection();
+        const toolbar = document.getElementById("highlightToolbar");
+        const passage = document.getElementById("htmlPassageLeft");
+        if (!sel || sel.isCollapsed || !passage) {
+          if (toolbar) toolbar.classList.add("hidden");
+          return;
+        }
+        try {
+          const range = sel.getRangeAt(0);
+          if (!passage.contains(range.commonAncestorContainer)) {
+            toolbar.classList.add("hidden");
+            return;
+          }
+          savedRange = range.cloneRange();
+          const rect = range.getBoundingClientRect();
+          toolbar.style.top = `${Math.max(62, rect.top - 38)}px`;
+          toolbar.style.left = `${Math.min(window.innerWidth - 210, Math.max(8, rect.left))}px`;
+          toolbar.classList.remove("hidden");
+        } catch (e) {
+          toolbar.classList.add("hidden");
+        }
+      });
+
+      function wrapRangeWithSpan(range, className, dataset = {}) {
+        const span = document.createElement("span");
+        span.className = className;
+        span.title =
+          className === "ielts-note-highlight"
+            ? "Click to view/edit note"
+            : "Click to remove highlight";
+        Object.entries(dataset).forEach(([k, v]) => {
+          span.dataset[k] = v;
+        });
+        try {
+          range.surroundContents(span);
+        } catch (e) {
+          const frag = range.extractContents();
+          span.appendChild(frag);
+          range.insertNode(span);
+        }
+        return span;
+      }
+
+      function applyHighlight() {
+        if (savedRange) {
+          wrapRangeWithSpan(savedRange, "ielts-highlight");
+          window.getSelection().removeAllRanges();
+          savedRange = null;
+          savePassageHighlights();
+        }
+        hideHighlightToolbar();
+      }
+
+      function hideHighlightToolbar() {
+        const toolbar = document.getElementById("highlightToolbar");
+        if (toolbar) toolbar.classList.add("hidden");
+      }
+
+      function savePassageHighlights() {
+        const passage = document.getElementById("htmlPassageLeft");
+        if (passage && currentTestKey) {
+          safeSetStorage(
+            `ielts_passage_html_${currentTestKey}`,
+            passage.innerHTML,
+          );
+        }
+      }
+
+      function restorePassageHighlights() {
+        const passage = document.getElementById("htmlPassageLeft");
+        if (!passage || !currentTestKey) return;
+        const saved = safeGetStorage(`ielts_passage_html_${currentTestKey}`);
+        if (saved) {
+          passage.innerHTML = saved;
+        } else if (defaultPassageHTML) {
+          passage.innerHTML = defaultPassageHTML;
+        }
+      }
+
+      function clearPassageHighlights() {
+        const passage = document.getElementById("htmlPassageLeft");
+        if (passage && defaultPassageHTML) {
+          passage.innerHTML = defaultPassageHTML;
+        }
+        passageNotes = [];
+        safeRemoveStorage(`ielts_passage_html_${currentTestKey}`);
+        safeRemoveStorage(`ielts_notes_${currentTestKey}`);
+        renderNotesList();
+        showToast("All highlights and inline notes cleared.");
+      }
+
+      function toggleNotesPanel() {
+        const panel = document.getElementById("notesPanel");
+        if (panel) panel.classList.toggle("hidden");
+      }
+
+      function openNoteModalFromSelection() {
+        if (!savedRange) return hideHighlightToolbar();
+        activeNoteId = null;
+        const quote = savedRange.toString().trim();
+        document.getElementById("noteModalTitle").innerHTML =
+          '<i class="fas fa-sticky-note text-amber-500"></i> Add Study Note';
+        document.getElementById("noteModalQuote").textContent = `"${quote}"`;
+        document.getElementById("noteModalInput").value = "";
+        document.getElementById("deleteNoteBtn").classList.add("hidden");
+        document.getElementById("noteModal").classList.remove("hidden");
+        hideHighlightToolbar();
+        document.getElementById("noteModalInput").focus();
+      }
+
+      function openNoteViewer(noteId) {
+        const found = passageNotes.find((n) => n.id === noteId);
+        if (!found) return;
+        activeNoteId = noteId;
+        document.getElementById("noteModalTitle").innerHTML =
+          '<i class="fas fa-sticky-note text-amber-500"></i> Edit Study Note';
+        document.getElementById("noteModalQuote").textContent =
+          `"${found.quote}"`;
+        document.getElementById("noteModalInput").value = found.note;
+        document.getElementById("deleteNoteBtn").classList.remove("hidden");
+        document.getElementById("noteModal").classList.remove("hidden");
+        document.getElementById("noteModalInput").focus();
+      }
+
+      function closeNoteModal() {
+        document.getElementById("noteModal").classList.add("hidden");
+        activeNoteId = null;
+      }
+
+      function saveNoteFromModal() {
+        const noteText = document.getElementById("noteModalInput").value.trim();
+        if (!noteText) return showToast("Please enter a note before saving.");
+
+        if (activeNoteId) {
+          const existing = passageNotes.find((n) => n.id === activeNoteId);
+          if (existing) existing.note = noteText;
+          showToast("Study note updated.");
+        } else if (savedRange) {
+          const id = `note_${Date.now()}`;
+          const quote = savedRange.toString().trim();
+          wrapRangeWithSpan(savedRange, "ielts-note-highlight", { noteId: id });
+          window.getSelection().removeAllRanges();
+          savedRange = null;
+          passageNotes.push({ id, quote, note: noteText });
+          savePassageHighlights();
+          showToast("Study note saved to passage.");
+        }
+        safeSetStorage(
+          `ielts_notes_${currentTestKey}`,
+          JSON.stringify(passageNotes),
+        );
+        renderNotesList();
+        closeNoteModal();
+      }
+
+      function deleteActiveNote() {
+        if (!activeNoteId) return;
+        const passage = document.getElementById("htmlPassageLeft");
+        if (passage) {
+          const span = passage.querySelector(
+            `.ielts-note-highlight[data-note-id="${activeNoteId}"]`,
+          );
+          if (span) span.replaceWith(...span.childNodes);
+          savePassageHighlights();
+        }
+        passageNotes = passageNotes.filter((n) => n.id !== activeNoteId);
+        safeSetStorage(
+          `ielts_notes_${currentTestKey}`,
+          JSON.stringify(passageNotes),
+        );
+        renderNotesList();
+        closeNoteModal();
+        showToast("Note deleted.");
+      }
+
+      function renderNotesList() {
+        const list = document.getElementById("notesList");
+        const countEl = document.getElementById("notesCount");
+        if (countEl) countEl.textContent = String(passageNotes.length);
+        if (!list) return;
+        if (passageNotes.length === 0) {
+          list.innerHTML = `<div class="text-[11px] text-amber-800/70 italic">Select any text in the passage and click <strong>Add Note</strong> to attach persistent study notes.</div>`;
+          return;
+        }
+        list.innerHTML = passageNotes
+          .map(
+            (n) => `
+                <div onclick="openNoteViewer('${n.id}')" class="bg-white border border-amber-200 hover:border-amber-400 rounded-lg p-2 cursor-pointer transition">
+                    <div class="text-[10px] italic text-slate-500 truncate">"${n.quote}"</div>
+                    <div class="text-xs font-medium text-slate-800 mt-0.5">${n.note}</div>
+                </div>
+            `,
+          )
+          .join("");
+      }
+
+      function saveScratchpad() {
+        const el = document.getElementById("passageScratchpad");
+        if (el && currentTestKey)
+          safeSetStorage(`ielts_scratchpad_${currentTestKey}`, el.value);
+      }
+
+      function restoreNotes() {
+        try {
+          const raw = safeGetStorage(`ielts_notes_${currentTestKey}`);
+          passageNotes = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          passageNotes = [];
+        }
+        const pad = document.getElementById("passageScratchpad");
+        if (pad)
+          pad.value =
+            safeGetStorage(`ielts_scratchpad_${currentTestKey}`) || "";
+        renderNotesList();
+      }
+
+      function initPassageClickDelegation() {
+        const passage = document.getElementById("htmlPassageLeft");
+        if (!passage) return;
+        passage.addEventListener("click", (e) => {
+          const noteSpan = e.target.closest(".ielts-note-highlight");
+          if (noteSpan) {
+            openNoteViewer(noteSpan.dataset.noteId);
+            return;
+          }
+          const hlSpan = e.target.closest(".ielts-highlight");
+          if (hlSpan) {
+            hlSpan.replaceWith(...hlSpan.childNodes);
+            savePassageHighlights();
+            showToast("Highlight removed.");
+          }
+        });
+      }
+
+      // ------------------------------------------------------------
+      // SUBMIT CONFIRMATION, AUTO-GRADING & PERFORMANCE REPORT
+      // ------------------------------------------------------------
+      function openSubmitModal() {
+        const test = testDatabase[currentTestKey];
+        if (!test || !test.answers)
+          return showToast("No active test to score.");
+
+        let unanswered = 0;
+        const total = test.answers.length;
+        for (let i = 1; i <= total; i++) {
+          const el = document.getElementById(`ans-${i}`);
+          if (!el || el.value.trim() === "") unanswered++;
+        }
+
+        const msgEl = document.getElementById("submitModalMsg");
+        if (unanswered > 0) {
+          msgEl.innerHTML = `You still have <strong class="text-red-600">${unanswered} unanswered question${unanswered === 1 ? "" : "s"}</strong>. Are you sure you want to submit and score now?`;
+        } else {
+          msgEl.innerHTML = `All <strong>${total} questions</strong> are answered. Ready to submit and view your Band score &amp; performance report?`;
+        }
+        document.getElementById("submitModal").classList.remove("hidden");
+      }
+
+      function closeSubmitModal() {
+        document.getElementById("submitModal").classList.add("hidden");
+      }
+
+      function confirmSubmitTest() {
+        closeSubmitModal();
+        gradeTest();
+      }
+
+      function openReportModal() {
+        document.getElementById("reportModal").classList.remove("hidden");
+      }
+
+      function closeReportModal() {
+        document.getElementById("reportModal").classList.add("hidden");
+      }
+
+      const COACHING_TIPS = {
+        "Yes/No/Not Given":
+          "Focus on matching the writer's exact claim—if the passage doesn't explicitly confirm or contradict the statement, choose NOT GIVEN instead of assuming.",
+        "True/False/Not Given":
+          "Check factual details carefully against the passage. FALSE means the passage states the opposite; NOT GIVEN means the detail is missing.",
+        "Matching Headings":
+          "Read the first and last sentences of each paragraph to capture the main idea rather than hunting for single matching keywords.",
+        "Matching Information":
+          "Scan for concrete anchors (names, dates, numbers, and paraphrased concepts) before verifying the full sentence.",
+        Matching:
+          "Underline each category or person in the passage first so you can cross-check statements quickly.",
+        "Summary Completion":
+          "Predict the part of speech (noun, verb, adjective) needed in each blank before scanning the passage for synonyms.",
+        "Sentence Completion":
+          "Check the word limit and verify that your chosen words fit both grammatically and factually.",
+        "Note Completion":
+          "Follow the heading structure in the notes—answers almost always appear in the same order as the passage.",
+        Classification:
+          "Underline the key categories in the passage first, then compare each statement against those highlighted sections.",
+        "Multiple Choice":
+          "Eliminate distractors that use words from the passage out of context, and verify the exact meaning of the remaining choice.",
+        "Diagram Labelling":
+          "Locate the paragraph describing the structure or process, then follow spatial cues (above, underneath, around) step by step.",
+        "Short Answer":
+          "Check the word limit carefully and copy words directly from the passage without changing their meaning.",
+      };
+
+      function gradeTest() {
+        const test = testDatabase[currentTestKey];
+        if (!test || !test.answers) return;
+
+        if (timerRunning) {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          safeRemoveStorage(`ielts_timer_end_${currentTestKey}`);
+        }
+
+        let score = 0;
+        const total = test.answers.length;
+        const typeStats = {};
+        const missed = [];
+
+        test.answers.forEach((item) => {
+          if (!typeStats[item.type])
+            typeStats[item.type] = { total: 0, correct: 0 };
+          typeStats[item.type].total++;
+
+          const input = document.getElementById(`ans-${item.q}`);
+          const wrap = document.getElementById(`qwrap-${item.q}`);
+          const keyEl = document.getElementById(`key-${item.q}`);
+          const pill = document.getElementById(`pill-${item.q}`);
+          const userRaw = input ? input.value.trim() : "";
+          const correct = isAnswerMatch(userRaw, item.a);
+
+          if (correct) {
+            score++;
+            typeStats[item.type].correct++;
+            if (wrap)
+              wrap.className =
+                "bg-emerald-50 border border-emerald-300 rounded-lg p-2 flex flex-col gap-1 transition";
+            if (keyEl) {
+              keyEl.textContent = "✓ Correct";
+              keyEl.className =
+                "text-[10px] font-semibold text-emerald-700 truncate";
+            }
+            if (pill) {
+              pill.classList.remove("wrong", "answered");
+              pill.classList.add("correct");
+            }
+          } else {
+            missed.push({
+              q: item.q,
+              user: userRaw || "(Blank)",
+              expected: item.a.join(" / "),
+              type: item.type,
+            });
+            if (wrap)
+              wrap.className =
+                "bg-red-50 border border-red-300 rounded-lg p-2 flex flex-col gap-1 transition";
+            if (keyEl) {
+              keyEl.textContent = `Key: ${item.a[0]}`;
+              keyEl.className =
+                "text-[10px] font-semibold text-red-700 truncate";
+            }
+            if (pill) {
+              pill.classList.remove("correct", "answered");
+              pill.classList.add("wrong");
+            }
+          }
+        });
+
+        const band = convertReadingBand(score).toFixed(1);
+        const accuracy = Math.round((score / total) * 100);
+        const elapsed = Math.max(0, 3600 - timerSeconds);
+        const em = String(Math.floor(elapsed / 60)).padStart(2, "0");
+        const es = String(elapsed % 60).padStart(2, "0");
+
+        const sortedTypes = Object.entries(typeStats)
+          .map(([type, s]) => ({
+            type,
+            ...s,
+            pct: Math.round((s.correct / s.total) * 100),
+          }))
+          .sort((a, b) => a.pct - b.pct);
+        const weakest = sortedTypes[0];
+
+        // Drawer diagnosis banner
+        document.getElementById("finalScoreText").textContent =
+          `Score: ${score} / ${total}`;
+        document.getElementById("finalBandText").textContent = `Band ${band}`;
+        document.getElementById("scoreBadge").textContent = `Band ${band}`;
+        document.getElementById("scoreBadge").classList.remove("hidden");
+        document.getElementById("weaknessText").textContent = weakest
+          ? `Weakest area: ${weakest.type} (${weakest.correct}/${weakest.total} correct — ${weakest.pct}%).`
+          : "Great work!";
+        document.getElementById("diagnosisBanner").classList.remove("hidden");
+
+        // Performance Report Modal
+        document.getElementById("reportTestTitle").textContent = test.title;
+        document.getElementById("repScore").textContent = `${score} / ${total}`;
+        document.getElementById("repBand").textContent = band;
+        document.getElementById("repAccuracy").textContent = `${accuracy}%`;
+        document.getElementById("repTimeUsed").textContent = `${em}:${es}`;
+
+        if (weakest && weakest.pct < 100) {
+          document.getElementById("repInsightTitle").textContent =
+            `Priority Focus: ${weakest.type} (${weakest.pct}% accuracy)`;
+          document.getElementById("repInsightText").textContent =
+            COACHING_TIPS[weakest.type] ||
+            "Review the missed items below and re-read the matching paragraphs in the passage.";
+        } else {
+          document.getElementById("repInsightTitle").textContent =
+            "Outstanding Performance!";
+          document.getElementById("repInsightText").textContent =
+            "You scored 100% across every question type. Try the next test under strict 60-minute exam conditions.";
+        }
+
+        document.getElementById("repTypeBreakdown").innerHTML = sortedTypes
+          .map((item) => {
+            const barColor =
+              item.pct >= 80
+                ? "bg-emerald-500"
+                : item.pct >= 50
+                  ? "bg-amber-500"
+                  : "bg-red-500";
+            return `
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-800">${item.type}</span>
+                            <span class="text-slate-600">${item.correct}/${item.total} (${item.pct}%)</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="${barColor} h-full rounded-full transition-all" style="width: ${item.pct}%"></div>
+                        </div>
+                    </div>
+                `;
+          })
+          .join("");
+
+        document.getElementById("repMissedCount").textContent =
+          `${missed.length} missed`;
+        document.getElementById("repMissedList").innerHTML =
+          missed.length === 0
+            ? `<div class="py-4 text-center text-xs font-semibold text-emerald-700">Zero mistakes! Every single answer matched the official key.</div>`
+            : missed
+                .map(
+                  (m) => `
+                    <div class="py-2.5 flex items-center justify-between gap-3 text-xs">
+                        <div class="min-w-0">
+                            <span class="font-extrabold text-slate-900 mr-1.5">Q${m.q}</span>
+                            <span class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded mr-2">${m.type}</span>
+                            <span class="text-red-600 line-through mr-2">${m.user}</span>
+                            <span class="text-emerald-700 font-bold">→ ${m.expected}</span>
+                        </div>
+                        <button type="button" onclick="closeReportModal(); focusQuestion(${m.q});" class="text-[11px] font-semibold text-blue-700 hover:underline shrink-0">Jump</button>
+                    </div>
+                `,
+                )
+                .join("");
+
+        if (!drawerOpen) toggleAnswerDrawer();
+        openReportModal();
+
+        try {
+          const history = JSON.parse(
+            localStorage.getItem("gna_score_history") || "[]",
+          );
+          history.unshift({
+            skill: "Reading",
+            title: test.title || currentTestKey,
+            band: band,
+            raw: `${score} / ${total}`,
+            date: new Date().toLocaleDateString(),
+          });
+          localStorage.setItem(
+            "gna_score_history",
+            JSON.stringify(history.slice(0, 50)),
+          );
+        } catch (e) {}
+      }
+
+      // ------------------------------------------------------------
+      // PROGRESS AUTOSAVE & REFRESH-PROOF 60-MINUTE TIMER
+      // ------------------------------------------------------------
+      function saveProgress() {
+        if (!currentTestKey) return;
+        const answers = {};
+        for (let i = 1; i <= 40; i++) {
+          const el = document.getElementById(`ans-${i}`);
+          if (el && el.value.trim() !== "") answers[i] = el.value;
+        }
+        safeSetStorage(
+          `ielts_progress_${currentTestKey}`,
+          JSON.stringify({
+            answers,
+            flagged: Array.from(flaggedQuestions),
+          }),
+        );
+      }
+
+      function restoreProgress() {
+        const raw = safeGetStorage(`ielts_progress_${currentTestKey}`);
+        if (!raw) return;
+        try {
+          const data = JSON.parse(raw);
+          if (data.answers) {
+            Object.entries(data.answers).forEach(([q, val]) => {
+              const drawerEl = document.getElementById(`ans-${q}`);
+              if (drawerEl) drawerEl.value = val;
+              const inlineEl = findInlineControl(q);
+              if (inlineEl) inlineEl.value = val;
+            });
+          }
+          if (Array.isArray(data.flagged)) {
+            flaggedQuestions = new Set(data.flagged);
+            renderQuestionPalette();
+          }
+          updateAnsweredCount();
+        } catch (e) {}
+      }
+
+      function updateTimerUI() {
+        const m = String(Math.floor(Math.max(0, timerSeconds) / 60)).padStart(
+          2,
+          "0",
+        );
+        const s = String(Math.max(0, timerSeconds) % 60).padStart(2, "0");
+        document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+
+        const btn = document.getElementById("timerBtn");
+        if (!btn) return;
+        btn.classList.remove(
+          "bg-slate-900",
+          "bg-amber-600",
+          "bg-red-600",
+          "animate-pulse",
+        );
+        if (timerSeconds <= 300) {
+          btn.classList.add("bg-red-600", "animate-pulse");
+        } else if (timerSeconds <= 600) {
+          btn.classList.add("bg-amber-600");
+        } else {
+          btn.classList.add("bg-slate-900");
+        }
+      }
+
+      function startTimerLoop(endTimestamp) {
+        clearInterval(timerInterval);
+        timerRunning = true;
+        timerInterval = setInterval(() => {
+          const remaining = Math.ceil((endTimestamp - Date.now()) / 1000);
+          timerSeconds = Math.max(0, remaining);
+          updateTimerUI();
+
+          if (timerSeconds <= 600 && !warned10) {
+            warned10 = true;
+            showToast("⏰ 10 minutes remaining!");
+          }
+          if (timerSeconds <= 300 && !warned5) {
+            warned5 = true;
+            showToast("⚠️ 5 minutes remaining! Finalize your answers.");
+          }
+          if (timerSeconds <= 0) {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            safeRemoveStorage(`ielts_timer_end_${currentTestKey}`);
+            safeRemoveStorage(`ielts_timer_paused_${currentTestKey}`);
+            showToast("Time is up! Auto-submitting and grading your test...");
+            gradeTest();
+          }
+        }, 500);
+      }
+
+      function toggleTimer() {
+        if (!currentTestKey) return;
+        if (timerRunning) {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          safeRemoveStorage(`ielts_timer_end_${currentTestKey}`);
+          safeSetStorage(
+            `ielts_timer_paused_${currentTestKey}`,
+            String(timerSeconds),
+          );
+          showToast("Timer paused.");
+        } else {
+          const endTimestamp = Date.now() + timerSeconds * 1000;
+          safeSetStorage(
+            `ielts_timer_end_${currentTestKey}`,
+            String(endTimestamp),
+          );
+          safeRemoveStorage(`ielts_timer_paused_${currentTestKey}`);
+          startTimerLoop(endTimestamp);
+          showToast("60-minute timer started.");
+        }
+      }
+
+      function restoreTimer() {
+        const savedEnd = safeGetStorage(`ielts_timer_end_${currentTestKey}`);
+        const savedPaused = safeGetStorage(
+          `ielts_timer_paused_${currentTestKey}`,
+        );
+        if (savedEnd) {
+          const endTimestamp = Number(savedEnd);
+          const remaining = Math.ceil((endTimestamp - Date.now()) / 1000);
+          if (remaining > 0) {
+            timerSeconds = remaining;
+            updateTimerUI();
+            startTimerLoop(endTimestamp);
+            showToast("Timer resumed from your previous session.");
+          } else {
+            timerSeconds = 0;
+            updateTimerUI();
+            safeRemoveStorage(`ielts_timer_end_${currentTestKey}`);
+          }
+        } else if (savedPaused) {
+          timerSeconds = Number(savedPaused);
+          updateTimerUI();
+        } else {
+          updateTimerUI();
+        }
+      }
+
+      // ------------------------------------------------------------
+      // RESIZABLE SPLIT-SCREEN DIVIDER
+      // ------------------------------------------------------------
+      function setSplitRatio(leftPercent) {
+        const clamped = Math.min(75, Math.max(25, leftPercent));
+        const ws = document.getElementById("splitWorkspace");
+        if (ws && window.innerWidth > 768) {
+          ws.style.gridTemplateColumns = `minmax(0, ${clamped}%) 8px minmax(0, 1fr)`;
+          safeSetStorage("ielts_split_ratio", String(clamped));
+        }
+      }
+
+      function initSplitDivider() {
+        const divider = document.getElementById("splitDivider");
+        const ws = document.getElementById("splitWorkspace");
+        if (!divider || !ws) return;
+
+        let isDragging = false;
+
+        divider.addEventListener("mousedown", (e) => {
+          isDragging = true;
+          divider.classList.add("dragging");
+          document.body.style.cursor = "col-resize";
+          e.preventDefault();
+        });
+
+        document.addEventListener("mousemove", (e) => {
+          if (!isDragging) return;
+          const rect = ws.getBoundingClientRect();
+          const percent = ((e.clientX - rect.left) / rect.width) * 100;
+          setSplitRatio(percent);
+        });
+
+        document.addEventListener("mouseup", () => {
+          if (!isDragging) return;
+          isDragging = false;
+          divider.classList.remove("dragging");
+          document.body.style.cursor = "";
+        });
+
+        const savedRatio = safeGetStorage("ielts_split_ratio");
+        if (savedRatio) setSplitRatio(Number(savedRatio));
+      }
+
+      // ------------------------------------------------------------
+      // ADJUSTABLE TEXT SIZE (A- / A / A+)
+      // ------------------------------------------------------------
+      const FONT_PRESETS = {
+        sm: { passage: "17px", question: "15px" },
+        md: { passage: "19px", question: "17px" },
+        lg: { passage: "22px", question: "20px" },
+      };
+
+      function setFontSize(sizeKey) {
+        const preset = FONT_PRESETS[sizeKey] || FONT_PRESETS.md;
+        document.documentElement.style.setProperty(
+          "--passage-font-size",
+          preset.passage,
+        );
+        document.documentElement.style.setProperty(
+          "--question-font-size",
+          preset.question,
+        );
+        safeSetStorage("ielts_font_size", sizeKey);
+
+        ["sm", "md", "lg"].forEach((k) => {
+          const btn = document.getElementById(`fontBtn-${k}`);
+          if (!btn) return;
+          if (k === sizeKey) {
+            btn.classList.add("bg-white", "text-blue-700", "shadow-sm");
+            btn.classList.remove("text-slate-700");
+          } else {
+            btn.classList.remove("bg-white", "text-blue-700", "shadow-sm");
+            btn.classList.add("text-slate-700");
+          }
+        });
+      }
+
+      // ------------------------------------------------------------
+      // AUTO-DISCOVER & LOAD BOOK FILES (No HTML edits needed!)
+      // ------------------------------------------------------------
+      function autoLoadReadingBooks(maxBook = 20, maxTest = 4) {
+        const promises = [];
+        for (let b = 1; b <= maxBook; b++) {
+          for (let t = 1; t <= maxTest; t++) {
+            const src = `gna_books/book${b}/book${b}_reading_test${t}.js`;
+            promises.push(
+              new Promise((resolve) => {
+                const s = document.createElement("script");
+                s.src = src;
+                s.async = false;
+                s.onload = () => resolve(true);
+                s.onerror = () => {
+                  s.remove(); // Cleanly ignore files that don't exist yet
+                  resolve(false);
+                };
+                document.head.appendChild(s);
+              }),
+            );
+          }
+        }
+        return Promise.all(promises);
+      }
+
+      // ------------------------------------------------------------
+      // INITIALIZE ON LOAD
+      // ------------------------------------------------------------
+      window.addEventListener("load", async () => {
+        initPassageClickDelegation();
+        initSplitDivider();
+        setFontSize(safeGetStorage("ielts_font_size") || "md");
+
+        // Automatically find & load every bookX_reading_testY.js (Books 1–20, Tests 1–4)
+        await autoLoadReadingBooks(20, 4);
+
+        registerExternalBooks();
+        if (populateTestSelector()) {
+          loadTest();
+        }
+      });
+    </script>
+  </body>
+</html>
